@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { generateCruiseRecommendation } = require('../services/gemini');
 const SheetsService = require('../services/sheets');
+const { db, cruiseRecommendations } = require('../db');
+const htmlToDocx = require('html-to-docx');
 
 const sheetsService = new SheetsService();
 
@@ -25,6 +27,29 @@ router.post('/recommend', async (req, res) => {
 
         console.log('추천 생성 완료:', recommendation);
 
+        // 데이터베이스에 저장
+        const sessionId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+        const userIp = req.ip || req.connection.remoteAddress || 'unknown';
+        
+        try {
+            await db.insert(cruiseRecommendations).values({
+                sessionId: sessionId,
+                userIp: userIp,
+                region: userInput.region,
+                people: userInput.people.toString(),
+                gender: userInput.gender,
+                age: userInput.age,
+                style: userInput.style,
+                days: userInput.days,
+                budget: userInput.budget,
+                additional: userInput.additional || '',
+                recommendation: recommendation
+            });
+            console.log('데이터베이스 저장 완료:', sessionId);
+        } catch (dbError) {
+            console.error('데이터베이스 저장 실패:', dbError);
+        }
+
         // Google Sheets에 저장 (비동기로 처리하여 응답 속도 향상)
         if (process.env.GOOGLE_SHEETS_ID && process.env.GOOGLE_SHEETS_KEY_FILE) {
             sheetsService.saveRecommendation(userInput, recommendation)
@@ -40,7 +65,8 @@ router.post('/recommend', async (req, res) => {
 
         res.json({
             success: true,
-            data: recommendation
+            data: recommendation,
+            sessionId: sessionId
         });
 
     } catch (error) {
@@ -65,6 +91,37 @@ router.post('/init-sheets', async (req, res) => {
         res.status(500).json({
             success: false,
             error: 'Sheets 초기화에 실패했습니다.'
+        });
+    }
+});
+
+// Word 파일 다운로드 엔드포인트
+router.post('/download-word', async (req, res) => {
+    try {
+        const { content } = req.body;
+        
+        if (!content) {
+            return res.status(400).json({
+                success: false,
+                error: '다운로드할 내용이 없습니다.'
+            });
+        }
+
+        const docxBuffer = await htmlToDocx(content, {
+            table: { row: { cantSplit: true } },
+            footer: true,
+            pageNumber: true,
+        });
+
+        res.setHeader('Content-Disposition', 'attachment; filename="cruise-recommendation.docx"');
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        res.send(docxBuffer);
+
+    } catch (error) {
+        console.error('Word 파일 생성 오류:', error);
+        res.status(500).json({
+            success: false,
+            error: 'Word 파일 생성에 실패했습니다.'
         });
     }
 });

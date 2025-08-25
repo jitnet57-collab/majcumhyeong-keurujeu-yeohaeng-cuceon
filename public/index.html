@@ -31,12 +31,29 @@
                                     </label>
                                     <select class="form-select" id="region" name="region" required>
                                         <option value="">지역을 선택하세요</option>
-                                        <option value="지중해">지중해</option>
-                                        <option value="동남아">동남아</option>
-                                        <option value="알래스카">알래스카</option>
-                                        <option value="미서부">미서부</option>
-                                        <option value="한일">한일</option>
-                                        <option value="오스트리아">오스트리아</option>
+                                        <optgroup label="🌊 지중해">
+                                            <option value="지중해 서부(스페인,이탈리아,프랑스)">서부 (스페인, 이탈리아, 프랑스)</option>
+                                            <option value="지중해 동부(그리스,터키,크로아티아)">동부 (그리스, 터키, 크로아티아)</option>
+                                            <option value="지중해 북부(이탈리아,모나코,오스트리아)">북부 (이탈리아, 모나코, 오스트리아)</option>
+                                        </optgroup>
+                                        <optgroup label="🌴 동남아">
+                                            <option value="동남아(싱가포르,말레이시아,태국)">동남아 (싱가포르, 말레이시아, 태국)</option>
+                                        </optgroup>
+                                        <optgroup label="❄️ 알래스카">
+                                            <option value="알래스카(인사이드 패시지,글레이셔 니얼 국립공원)">알래스카 (인사이드 패시지, 글레이셔 니얼 국립공원)</option>
+                                        </optgroup>
+                                        <optgroup label="🌊 미서부">
+                                            <option value="미서부(샤이엔틀,빅토리아,캠루프스)">미서부 (샤이에틀, 빅토리아, 캠루프스)</option>
+                                        </optgroup>
+                                        <optgroup label="🌸 한일">
+                                            <option value="한일(부산,제주,도쿄,오사카,후쿠오카)">한일 (부산, 제주, 도쿄, 오사카, 후쿠오카)</option>
+                                        </optgroup>
+                                        <optgroup label="🏝️ 카리브해">
+                                            <option value="카리브해(디즌카리브,비치코른,버뮤드)">카리브해 (디즈니카리브, 비치코른, 버뮤드)</option>
+                                        </optgroup>
+                                        <optgroup label="🏰 북유럽">
+                                            <option value="북유럽(노르웨이,덴마크,아이슬란드)">북유럽 (노르웨이, 덴마크, 아이슬란드)</option>
+                                        </optgroup>
                                     </select>
                                 </div>
 
@@ -45,8 +62,23 @@
                                     <label for="people" class="form-label fw-bold">
                                         <i class="bi bi-people"></i> 인원수
                                     </label>
-                                    <input type="number" class="form-control" id="people" name="people" 
-                                           min="1" max="20" required placeholder="인원수를 입력하세요">
+                                    <select class="form-select" id="people" name="people" required>
+                                        <option value="">인원수를 선택하세요</option>
+                                        <option value="1">1명</option>
+                                        <option value="2">2명</option>
+                                        <option value="3">3명</option>
+                                        <option value="4">4명</option>
+                                        <option value="5">5명</option>
+                                        <option value="6">6명</option>
+                                        <option value="7">7명</option>
+                                        <option value="8">8명</option>
+                                        <option value="9">9명</option>
+                                        <option value="10">10명</option>
+                                        <option value="11-15">11-15명</option>
+                                        <option value="16-20">16-20명</option>
+                                        <option value="21-30">21-30명</option>
+                                        <option value="30+">30명 이상</option>
+                                    </select>
                                 </div>
 
                                 <!-- 성별 -->
@@ -115,6 +147,15 @@
                                     </select>
                                 </div>
 
+                                <!-- 추가 요청사항 -->
+                                <div class="col-12 mb-4">
+                                    <label for="additional" class="form-label fw-bold">
+                                        <i class="bi bi-chat-left-text"></i> 추가 요청사항 (선택)
+                                    </label>
+                                    <textarea class="form-control" id="additional" name="additional" rows="3" 
+                                              placeholder="특별한 요청사항이나 선호하는 크루즈 라인이 있다면 입력해주세요..."></textarea>
+                                </div>
+
                                 <!-- 예산 -->
                                 <div class="col-12 mb-4">
                                     <label for="budget" class="form-label fw-bold">
@@ -136,8 +177,13 @@
                             <!-- 제출 버튼 -->
                             <div class="text-center">
                                 <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
-                                    <i class="bi bi-search"></i> 크루즈 여행 추천받기
+                                    <i class="bi bi-compass"></i> 맞춤 크루즈 추천받기
                                 </button>
+                            </div>
+                            <div class="text-center mt-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-shield-check"></i> AI 기반 맞춤 추천 · 데이터베이스 저장 · Word 다운로드 제공
+                                </small>
                             </div>
                         </div>
                     </form>
@@ -175,6 +221,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

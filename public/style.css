@@ -129,7 +129,36 @@ footer {
 
 .highlight {
     background: linear-gradient(120deg, #a8e6cf 0%, #dcedc8 100%);
-    padding: 3px 8px;
-    border-radius: 5px;
+    padding: 5px 12px;
+    border-radius: 8px;
     font-weight: 600;
+    display: inline-block;
+}
+
+.info-item {
+    margin-bottom: 15px;
+    padding: 10px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 8px;
+    border-left: 3px solid #4facfe;
+}
+
+.travel-partners .btn {
+    transition: all 0.3s ease;
+}
+
+.travel-partners .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* 이모지 스타일링 */
+optgroup {
+    font-weight: bold;
+    color: #495057;
+}
+
+optgroup option {
+    font-weight: normal;
+    padding-left: 20px;
 }

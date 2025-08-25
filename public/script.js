@@ -14,12 +14,13 @@ document.addEventListener('DOMContentLoaded', function() {
         const formData = new FormData(form);
         const data = {
             region: formData.get('region'),
-            people: parseInt(formData.get('people')),
+            people: formData.get('people'),
             gender: formData.get('gender'),
             age: formData.get('age'),
             style: formData.get('style'),
             days: formData.get('days'),
-            budget: formData.get('budget')
+            budget: formData.get('budget'),
+            additional: formData.get('additional') || ''
         };
 
         // 입력 검증
@@ -68,8 +69,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // 인원수 검증
-        if (data.people < 1 || data.people > 20) {
-            showError('인원수는 1명 이상 20명 이하로 입력해주세요.');
+        if (!data.people) {
+            showError('인원수를 선택해주세요.');
             return false;
         }
 
@@ -106,22 +107,81 @@ document.addEventListener('DOMContentLoaded', function() {
     function displayRecommendation(data) {
         let html = '';
         
+        // 여행사 링크 및 액션 버튼 섹션
+        html += `
+            <div class="travel-partners mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <h5 class="mb-4 text-center">
+                    <i class="bi bi-bookmark-star text-warning me-2"></i>크루즈 예약 및 다운로드
+                </h5>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <a href="https://affiliate.klook.com/redirect?aid=94869&aff_adid=1110740&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2Fsearch%2Fresult%2F%3Fquery%3D%25EB%25A1%259C%25EC%2596%2584%25EC%25BA%2585%25EB%25A6%25AC%25EB%25B9%2584%25EC%2595%2588%2520%25ED%2581%25AC%25EB%25A3%25A8%25EC%25A6%2588%26needQueryIdentification%3Dtrue%26spm%3DSearchResult.SearchSuggest_LIST%26clickId%3Dae25dcd6d9" 
+                           target="_blank" class="btn btn-outline-primary btn-lg w-100 py-3 border-2">
+                            <i class="bi bi-airplane-fill me-2"></i>클룩에서 예약하기
+                            <br><small class="opacity-75">글로벌 액티비티 전문</small>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="https://www.htourplan.com/category/cruise/All?product_type=package" 
+                           target="_blank" class="btn btn-outline-success btn-lg w-100 py-3 border-2">
+                            <i class="bi bi-ship-fill me-2"></i>현대투어플랜
+                            <br><small class="opacity-75">국내 크루즈 전문</small>
+                        </a>
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="captureAndShare()">
+                            <i class="bi bi-camera me-1"></i>화면 캡쳐
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-info btn-sm w-100" onclick="shareContent()">
+                            <i class="bi bi-share me-1"></i>공유하기
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-warning btn-sm w-100" onclick="downloadWordFile()">
+                            <i class="bi bi-file-earmark-word me-1"></i>Word 다운로드
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
         // 크루즈 기본 정보
         if (data.cruiseInfo) {
             html += `
-                <div class="cruise-info">
-                    <h4><i class="bi bi-ship"></i> 추천 크루즈 정보</h4>
-                    <div class="row">
+                <div class="cruise-info mb-4 p-4 rounded-4" style="background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-left: 5px solid #4facfe;">
+                    <h4 class="text-primary mb-3">
+                        <i class="bi bi-ship-fill me-2"></i>추천 크루즈 정보
+                    </h4>
+                    <div class="row g-3">
                         <div class="col-md-6">
-                            <p><strong>크루즈 라인:</strong> <span class="highlight">${data.cruiseInfo.line || 'N/A'}</span></p>
-                            <p><strong>선박명:</strong> <span class="highlight">${data.cruiseInfo.ship || 'N/A'}</span></p>
+                            <div class="info-item">
+                                <strong><i class="bi bi-building me-1"></i>크루즈 라인:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.line || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="bi bi-ship me-1"></i>선박명:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.ship || 'N/A'}</span>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>총 여행 기간:</strong> <span class="highlight">${data.cruiseInfo.duration || 'N/A'}</span></p>
-                            <p><strong>예상 비용:</strong> <span class="highlight">${data.cruiseInfo.cost || 'N/A'}</span></p>
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-week me-1"></i>총 여행 기간:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.duration || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="bi bi-currency-dollar me-1"></i>예상 비용:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.cost || 'N/A'}</span>
+                            </div>
                         </div>
                     </div>
-                    <p><strong>추천 이유:</strong> ${data.cruiseInfo.reason || ''}</p>
+                    <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.7);">
+                        <h6><i class="bi bi-lightbulb-fill text-warning me-1"></i>추천 이유</h6>
+                        <p class="mb-0">${data.cruiseInfo.reason || ''}</p>
+                    </div>
                 </div>
             `;
         }
@@ -188,7 +248,88 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 
-    // 폼 초기화 버튼 (옵션)
+    // 화면 캡쳐 및 공유 기능
+    window.captureAndShare = async function() {
+        try {
+            if (navigator.share && 'canShare' in navigator) {
+                const canvas = await html2canvas(resultDiv);
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'cruise-recommendation.png', { type: 'image/png' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: '크루즈 여행 추천',
+                            text: '맞춤형 크루즈 여행 추천 결과입니다.',
+                            files: [file]
+                        });
+                    } else {
+                        // 파일 공유를 지원하지 않으면 다운로드
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'cruise-recommendation.png';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                    }
+                });
+            } else {
+                showError('화면 캡쳐 기능을 지원하지 않는 브라우저입니다.');
+            }
+        } catch (error) {
+            console.error('캡쳐 오류:', error);
+            showError('캡쳐 중 오류가 발생했습니다.');
+        }
+    };
+    
+    window.shareContent = function() {
+        const text = resultContent.innerText;
+        if (navigator.share) {
+            navigator.share({
+                title: '크루즈 여행 추천',
+                text: text
+            }).catch(err => console.log('공유 취소됨', err));
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('추천 내용이 클립보드에 복사되었습니다.');
+            }).catch(() => {
+                showError('클립보드 복사에 실패했습니다.');
+            });
+        } else {
+            showError('공유 기능을 지원하지 않는 브라우저입니다.');
+        }
+    };
+    
+    window.downloadWordFile = async function() {
+        try {
+            const response = await fetch('/api/download-word', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    content: resultContent.innerHTML
+                })
+            });
+            
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'cruise-recommendation.docx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } else {
+                throw new Error('다운로드 실패');
+            }
+        } catch (error) {
+            console.error('Word 파일 다운로드 오류:', error);
+            showError('Word 파일 다운로드 중 오류가 발생했습니다.');
+        }
+    };
+    
+    // 폼 초기화 기능
     window.resetForm = function() {
         form.reset();
         resultDiv.style.display = 'none';
