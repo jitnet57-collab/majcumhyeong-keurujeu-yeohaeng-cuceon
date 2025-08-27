@@ -232,6 +232,11 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // 결과 영역으로 스크롤
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        
+        // 결과 표시 후 자동으로 캡쳐 실행 (2초 후)
+        setTimeout(() => {
+            captureAndShare();
+        }, 2000);
     }
 
     function showError(message) {
