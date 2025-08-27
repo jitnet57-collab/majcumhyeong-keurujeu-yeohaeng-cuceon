@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         }
 
-        resultContent.innerHTML = html;
+        resultContent.innerHTML = DOMPurify.sanitize(html);
         resultDiv.style.display = 'block';
         
         // 결과 영역으로 스크롤
