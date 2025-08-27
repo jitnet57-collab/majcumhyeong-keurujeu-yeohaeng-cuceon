@@ -62,7 +62,7 @@ Preferred communication style: Simple, everyday language.
 - `GEMINI_API_KEY`: Google Gemini AI API key for recommendation generation
 - `GOOGLE_SHEETS_ID`: Google Sheets spreadsheet ID for data logging (optional)
 - `GOOGLE_SHEETS_KEY_FILE`: Path to Google service account credentials file (optional)
-- `PORT`: Server port configuration (defaults to 8000)
+- `PORT`: Server port configuration (defaults to 5000)
 
 ## External Services
 - **Google Gemini AI API**: Primary service for generating personalized cruise recommendations
