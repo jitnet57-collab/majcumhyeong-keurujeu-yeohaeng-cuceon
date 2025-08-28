@@ -529,18 +529,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // PNG 형식으로 직접 변환
-            const pngDataUrl = canvas.toDataURL('image/png');
+            // JPEG 형식으로 직접 변환 (고품질)
+            const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
             
             // Data URL을 Blob으로 변환
-            fetch(pngDataUrl)
+            fetch(jpegDataUrl)
                 .then(res => res.blob())
                 .then(blob => {
-                    console.log('PNG Blob 생성 완료', 'size:', blob.size, 'type:', blob.type);
-                    downloadImageFile(blob, 'png');
+                    console.log('JPEG Blob 생성 완료', 'size:', blob.size, 'type:', blob.type);
+                    downloadImageFile(blob, 'jpg');
                 })
                 .catch(error => {
-                    console.error('PNG Blob 생성 오류:', error);
+                    console.error('JPEG Blob 생성 오류:', error);
                     downloadImageFile(null);
                 });
         } catch (error) {
