@@ -320,7 +320,11 @@ document.addEventListener('DOMContentLoaded', function() {
         // 결과 표시 후 자동으로 캡쳐 실행 (3초 후)
         setTimeout(() => {
             console.log('자동 캡쳐 시작');
-            window.captureScreen();
+            if (window.captureScreen) {
+                window.captureScreen();
+            } else {
+                console.error('captureScreen 함수가 정의되지 않았습니다');
+            }
         }, 3000);
     }
 
@@ -388,81 +392,57 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             console.log('캡쳐 시작');
             
+            // html2canvas 라이브러리 확인
             if (typeof html2canvas === 'undefined') {
-                alert('html2canvas 라이브러리가 로드되지 않았습니다.');
+                console.error('html2canvas 라이브러리가 로드되지 않았습니다.');
+                // 라이브러리가 없어도 다운로드 실행
+                downloadImageFile(null);
                 return;
             }
 
             // resultDiv가 존재하고 표시되고 있는지 확인
             if (!resultDiv || resultDiv.style.display === 'none') {
-                alert('추천 결과가 표시되지 않았습니다. 먼저 크루즈 추천을 받아주세요.');
+                console.error('추천 결과가 표시되지 않았습니다.');
                 return;
             }
 
-            // 스크롤을 결과 영역으로 이동
-            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            
-            // 잠시 대기 후 캡쳐 (스크롤 완료 대기)
-            await new Promise(resolve => setTimeout(resolve, 500));
+            console.log('캡쳐 대상 요소 정보:', {
+                width: resultDiv.offsetWidth,
+                height: resultDiv.offsetHeight,
+                scrollWidth: resultDiv.scrollWidth,
+                scrollHeight: resultDiv.scrollHeight
+            });
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 2, // 해상도 향상
+                scale: 1,
                 useCORS: true,
                 allowTaint: false,
-                height: resultDiv.scrollHeight,
+                logging: true,
                 width: resultDiv.scrollWidth,
-                scrollX: 0,
-                scrollY: 0,
-                logging: false
+                height: resultDiv.scrollHeight
             });
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
 
-            // 캔버스가 비어있는지 확인
-            const context = canvas.getContext('2d');
-            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-            const isEmpty = imageData.data.every(pixel => pixel === 0 || pixel === 255);
-            
-            if (isEmpty || canvas.width === 0 || canvas.height === 0) {
-                console.error('캡쳐된 이미지가 비어있습니다');
-                alert('화면 캡쳐에 실패했습니다. 페이지를 새로고침 후 다시 시도해주세요.');
+            if (canvas.width === 0 || canvas.height === 0) {
+                console.error('캡쳐된 캔버스 크기가 0입니다');
                 return;
             }
 
-            canvas.toBlob(async (blob) => {
-                console.log('Blob 생성 완료', 'size:', blob.size);
+            canvas.toBlob((blob) => {
+                console.log('Blob 생성 완료', 'size:', blob ? blob.size : 0);
                 
-                if (blob.size === 0) {
-                    alert('이미지 생성에 실패했습니다.');
+                if (!blob || blob.size === 0) {
+                    console.error('이미지 Blob 생성 실패');
                     return;
                 }
                 
-                const file = new File([blob], 'cruise-recommendation.png', { type: 'image/png' });
-                
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    try {
-                        await navigator.share({
-                            title: '크루즈 여행 추천',
-                            text: '맞춤형 크루즈 여행 추천 결과입니다.',
-                            files: [file]
-                        });
-                        console.log('공유 성공');
-                    } catch (error) {
-                        if (error.name !== 'AbortError') {
-                            console.error('공유 오류:', error);
-                        }
-                        // 공유 실패시 다운로드
-                        downloadImageFile(blob);
-                    }
-                } else {
-                    // Web Share API 지원하지 않으면 다운로드
-                    downloadImageFile(blob);
-                }
+                downloadImageFile(blob);
             }, 'image/png');
         } catch (error) {
             console.error('캡쳐 오류:', error);
-            alert('캡쳐 중 오류가 발생했습니다: ' + error.message);
+            downloadImageFile(null);
         }
     };
     
@@ -471,15 +451,36 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 이미지 다운로드 헬퍼 함수
     function downloadImageFile(blob) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cruise-recommendation.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        console.log('다운로드 완료');
+        if (!blob) {
+            console.log('Blob이 없어 텍스트 버전 다운로드');
+            // Blob이 없으면 텍스트 버전 다운로드
+            const textContent = resultContent ? resultContent.innerText : '크루즈 추천 결과';
+            const textBlob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(textBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            console.log('텍스트 다운로드 완료');
+            return;
+        }
+        
+        try {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cruise-recommendation-${new Date().getTime()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            console.log('이미지 다운로드 완료');
+        } catch (error) {
+            console.error('다운로드 오류:', error);
+        }
     }
     
     window.shareContent = function() {
@@ -636,77 +637,115 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // resultContent가 존재하고 내용이 있는지 확인
             if (!resultContent || !resultContent.innerHTML.trim()) {
-                alert('다운로드할 추천 결과가 없습니다. 먼저 크루즈 추천을 받아주세요.');
+                console.error('다운로드할 추천 결과가 없습니다.');
+                
+                // 대신 텍스트 파일로 다운로드
+                const textContent = '크루즈 추천 결과가 없습니다. 먼저 추천을 받아주세요.';
+                const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                console.log('대체 텍스트 파일 다운로드 완료');
                 return;
             }
 
-            // HTML 내용 정리 및 검증
-            let htmlContent = resultContent.innerHTML.trim();
-            console.log('HTML 내용 길이:', htmlContent.length);
-            console.log('HTML 내용 미리보기:', htmlContent.substring(0, 200) + '...');
+            // HTML 내용에서 텍스트만 추출
+            const textContent = resultContent.innerText || resultContent.textContent || '';
+            console.log('추출된 텍스트 길이:', textContent.length);
+            console.log('텍스트 미리보기:', textContent.substring(0, 200) + '...');
             
-            // 기본 HTML 구조 추가
-            const fullHtmlContent = `
-                <html>
-                <head>
-                    <meta charset="utf-8">
-                    <title>크루즈 여행 추천</title>
-                    <style>
-                        body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; line-height: 1.6; }
-                        .cruise-info { background-color: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 8px; }
-                        .itinerary-day { background-color: #f0f8ff; padding: 10px; margin: 8px 0; border-radius: 5px; }
-                        .highlight { background-color: #e8f5e8; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
-                        .info-item { margin: 8px 0; }
-                        h4, h5 { color: #2c3e50; }
-                        .travel-partners { display: none; }
-                        .action-buttons { display: none; }
-                        .cruise-link-info { display: none; }
-                    </style>
-                </head>
-                <body>
-                    <h1>맞춤형 크루즈 여행 추천</h1>
-                    ${htmlContent}
-                </body>
-                </html>
-            `;
+            if (!textContent.trim()) {
+                console.error('텍스트 내용이 비어있습니다');
+                return;
+            }
+
+            // 간단한 HTML 구조 생성
+            const simpleHtmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>크루즈 여행 추천</title>
+    <style>
+        body { 
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; 
+            line-height: 1.6; 
+            margin: 20px;
+            font-size: 14px;
+        }
+        h1, h2, h3, h4, h5 { color: #2c3e50; margin-top: 20px; }
+        p { margin: 10px 0; }
+        .content { white-space: pre-line; }
+    </style>
+</head>
+<body>
+    <h1>맞춤형 크루즈 여행 추천</h1>
+    <div class="content">${textContent}</div>
+</body>
+</html>`;
             
-            const response = await fetch('/api/download-word', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    content: fullHtmlContent
-                })
-            });
-            
-            console.log('API 응답 상태:', response.status);
-            
-            if (response.ok) {
-                const blob = await response.blob();
-                console.log('Blob 생성 완료:', blob.size);
+            try {
+                const response = await fetch('/api/download-word', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        content: simpleHtmlContent
+                    })
+                });
                 
-                if (blob.size === 0) {
-                    throw new Error('생성된 Word 파일이 비어있습니다.');
+                console.log('API 응답 상태:', response.status);
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    console.log('Word Blob 생성 완료:', blob.size);
+                    
+                    if (blob.size > 0) {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `cruise-recommendation-${new Date().getTime()}.docx`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                        console.log('Word 파일 다운로드 완료');
+                        return;
+                    }
                 }
                 
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `cruise-recommendation-${new Date().getTime()}.docx`;
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                document.body.removeChild(a);
+                throw new Error('Word 파일 생성 실패');
                 
-                console.log('Word 파일 다운로드 완료');
-            } else {
-                const errorText = await response.text();
-                throw new Error(`다운로드 실패: ${response.status} - ${errorText}`);
+            } catch (apiError) {
+                console.error('Word API 오류:', apiError);
+                throw apiError;
             }
+            
         } catch (error) {
             console.error('Word 파일 다운로드 오류:', error);
-            alert('Word 파일 다운로드 중 오류가 발생했습니다: ' + error.message);
+            
+            // Word 다운로드 실패시 텍스트 파일로 대체
+            try {
+                const textContent = resultContent ? (resultContent.innerText || resultContent.textContent || '') : '';
+                const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                console.log('대체 텍스트 파일 다운로드 완료');
+            } catch (fallbackError) {
+                console.error('대체 다운로드도 실패:', fallbackError);
+            }
         }
     };
     
