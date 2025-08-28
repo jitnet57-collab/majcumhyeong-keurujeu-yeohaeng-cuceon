@@ -131,10 +131,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         </a>
                     </div>
                     <div class="col-md-6">
-                        <a href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" 
+                        <a id="cruisedirectLink" href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" 
                            target="_blank" class="btn btn-outline-success btn-lg w-100 py-3 border-2">
-                            <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT
-                            <br><small class="opacity-75">글로벌 크루즈 전문</small>
+                            <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT에서 검색
+                            <br><small class="opacity-75">추천 크루즈 바로 검색</small>
                         </a>
                     </div>
                 </div>
@@ -274,12 +274,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     window.downloadWordFile();
                 });
             }
+            
+            // CRUISEDIRECT 링크를 추천된 크루즈 정보로 업데이트
+            updateCruiseDirectLink(data);
         }, 100);
         
         // 결과 영역으로 스크롤
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
         
-        // 자동 캡쳐 비활성화 - 사용자가 수동으로 버튼을 눌러야 함
+        // 결과 표시 후 자동으로 캡쳐 실행 (3초 후)
+        setTimeout(() => {
+            console.log('자동 캡쳐 시작');
+            window.captureScreen();
+        }, 3000);
     }
 
     function showError(message) {
@@ -399,6 +406,85 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
+    // CRUISEDIRECT 링크 업데이트 함수
+    function updateCruiseDirectLink(data) {
+        const cruiseDirectLink = document.getElementById('cruisedirectLink');
+        if (!cruiseDirectLink || !data.cruiseInfo) return;
+        
+        // 크루즈 정보에서 검색 키워드 추출
+        let searchKeywords = [];
+        
+        if (data.cruiseInfo.line) {
+            searchKeywords.push(data.cruiseInfo.line);
+        }
+        if (data.cruiseInfo.ship) {
+            searchKeywords.push(data.cruiseInfo.ship);
+        }
+        
+        // 일정에서 주요 목적지 추출
+        if (data.itinerary && data.itinerary.length > 0) {
+            const destinations = data.itinerary
+                .map(day => day.location)
+                .filter(location => location && location !== '해상 (At Sea)' && location !== '해상')
+                .slice(0, 3) // 상위 3개 목적지만
+                .map(location => {
+                    // 지역명만 추출 (예: "바르셀로나, 스페인" -> "바르셀로나")
+                    return location.split(',')[0].trim();
+                });
+            
+            searchKeywords = searchKeywords.concat(destinations);
+        }
+        
+        if (searchKeywords.length > 0) {
+            // 검색어를 영어로 변환 (주요 크루즈 목적지)
+            const translateMap = {
+                '로얄 캐리비안': 'Royal Caribbean',
+                '노르웨이안': 'Norwegian',
+                '셀러브리티': 'Celebrity',
+                'MSC': 'MSC',
+                '홀랜드 아메리카': 'Holland America',
+                '프린세스': 'Princess',
+                '카니발': 'Carnival',
+                '지중해': 'Mediterranean',
+                '카리브해': 'Caribbean',
+                '알래스카': 'Alaska',
+                '북유럽': 'Northern Europe',
+                '발틱해': 'Baltic',
+                '노르웨이': 'Norway',
+                '피오르드': 'Fjord',
+                '바르셀로나': 'Barcelona',
+                '로마': 'Rome',
+                '마이애미': 'Miami',
+                '포트 로더데일': 'Fort Lauderdale',
+                '시애틀': 'Seattle',
+                '반쿠버': 'Vancouver'
+            };
+            
+            const englishKeywords = searchKeywords.map(keyword => {
+                // 한국어를 영어로 변환하거나 그대로 유지
+                for (const [korean, english] of Object.entries(translateMap)) {
+                    if (keyword.includes(korean)) {
+                        return english;
+                    }
+                }
+                return keyword;
+            });
+            
+            // CRUISEDIRECT 검색 URL 생성
+            const searchQuery = englishKeywords.join(' ').replace(/\s+/g, ' ').trim();
+            const encodedQuery = encodeURIComponent(searchQuery);
+            const searchUrl = `https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F?search=${encodedQuery}`;
+            
+            cruiseDirectLink.href = searchUrl;
+            cruiseDirectLink.innerHTML = `
+                <i class="bi bi-ship-fill me-2"></i>추천 크루즈 검색하기
+                <br><small class="opacity-75">${searchQuery}</small>
+            `;
+            
+            console.log('CRUISEDIRECT 검색 링크 업데이트:', searchUrl);
+        }
+    }
+
     window.downloadWordFile = async function() {
         try {
             console.log('Word 다운로드 시작');

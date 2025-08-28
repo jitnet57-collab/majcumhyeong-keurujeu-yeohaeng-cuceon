@@ -1,7 +1,7 @@
-modules = ["nodejs-20", "postgresql-16"]
+modules = ["nodejs-20", "postgresql-16", "python-3.11"]
 [agent]
 expertMode = true
-integrations = ["javascript_gemini==1.0.0", "javascript_database==1.0.0", "javascript_auth==1.0.0", "javascript_log_in_with_replit==1.0.0"]
+integrations = ["javascript_log_in_with_replit==1.0.0", "javascript_auth==1.0.0", "web_scraper==1.0.0", "javascript_database==1.0.0", "javascript_gemini==1.0.0"]
 
 [nix]
 channel = "stable-25_05"
