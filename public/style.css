@@ -162,3 +162,12 @@ optgroup option {
     font-weight: normal;
     padding-left: 20px;
 }
+
+/* 조회기록 탭 비활성 상태 색상 */
+.nav-tabs .nav-link:not(.active) {
+    color: white !important;
+}
+
+.nav-tabs .nav-link:not(.active):hover {
+    color: #f8f9fa !important;
+}
