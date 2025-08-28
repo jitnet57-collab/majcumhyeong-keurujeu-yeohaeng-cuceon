@@ -1,28 +1,24 @@
 const express = require('express');
 const router = express.Router();
-const { db, cruiseRecommendations } = require('../db');
-const { eq, desc } = require('drizzle-orm');
+const { storage } = require('../server/storage');
 const { generateCruiseRecommendation } = require('../services/gemini');
 
-// 과거 추천 기록 조회 (최근 50개)
+// 과거 추천 기록 조회 (로그인한 사용자는 자신의 기록만, 게스트는 세션 기록)
 router.get('/history', async (req, res) => {
     try {
-        const records = await db.select({
-            id: cruiseRecommendations.id,
-            sessionId: cruiseRecommendations.sessionId,
-            region: cruiseRecommendations.region,
-            people: cruiseRecommendations.people,
-            gender: cruiseRecommendations.gender,
-            age: cruiseRecommendations.age,
-            style: cruiseRecommendations.style,
-            days: cruiseRecommendations.days,
-            budget: cruiseRecommendations.budget,
-            additional: cruiseRecommendations.additional,
-            createdAt: cruiseRecommendations.createdAt
-        })
-        .from(cruiseRecommendations)
-        .orderBy(desc(cruiseRecommendations.createdAt))
-        .limit(50);
+        let records = [];
+        
+        if (req.isAuthenticated?.() && req.user?.claims?.sub) {
+            // 로그인된 사용자의 기록
+            const userId = req.user.claims.sub;
+            records = await storage.getUserRecommendations(userId);
+        } else {
+            // 게스트 사용자의 세션 기록
+            const sessionId = req.sessionID || req.query.sessionId;
+            if (sessionId) {
+                records = await storage.getGuestRecommendations(sessionId);
+            }
+        }
 
         res.json({
             success: true,
@@ -37,7 +33,7 @@ router.get('/history', async (req, res) => {
     }
 });
 
-// 특정 추천 기록 상세 조회
+// 특정 추천 기록 상세 조회 (권한 확인 포함)
 router.get('/history/:id', async (req, res) => {
     try {
         const id = parseInt(req.params.id);
@@ -48,21 +44,32 @@ router.get('/history/:id', async (req, res) => {
             });
         }
 
-        const record = await db.select()
-            .from(cruiseRecommendations)
-            .where(eq(cruiseRecommendations.id, id))
-            .limit(1);
+        let record;
+        
+        if (req.isAuthenticated?.() && req.user?.claims?.sub) {
+            // 로그인된 사용자 - 자신의 기록만 조회 가능
+            const userId = req.user.claims.sub;
+            const records = await storage.getUserRecommendations(userId);
+            record = records.find(r => r.id === id);
+        } else {
+            // 게스트 사용자 - 세션 기록만 조회 가능
+            const sessionId = req.sessionID || req.query.sessionId;
+            if (sessionId) {
+                const records = await storage.getGuestRecommendations(sessionId);
+                record = records.find(r => r.id === id);
+            }
+        }
 
-        if (record.length === 0) {
+        if (!record) {
             return res.status(404).json({
                 success: false,
-                error: '해당 기록을 찾을 수 없습니다.'
+                error: '해당 기록을 찾을 수 없거나 접근 권한이 없습니다.'
             });
         }
 
         res.json({
             success: true,
-            data: record[0]
+            data: record
         });
     } catch (error) {
         console.error('기록 상세 조회 오류:', error);

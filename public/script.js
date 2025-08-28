@@ -6,6 +6,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const errorMessage = document.getElementById('errorMessage');
     const errorText = document.getElementById('errorText');
     const submitBtn = document.getElementById('submitBtn');
+    
+    // 인증 관련 요소들
+    const authStatus = document.getElementById('authStatus');
+    const loginSection = document.getElementById('loginSection');
+    const userSection = document.getElementById('userSection');
+    const userName = document.getElementById('userName');
+
+    // 인증 상태 확인
+    checkAuthStatus();
 
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
@@ -941,6 +950,43 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (error) {
             console.error('Word 파일 다운로드 오류:', error);
             alert('Word 파일 다운로드 중 오류가 발생했습니다.');
+        }
+    }
+
+    // 인증 상태 확인 함수
+    async function checkAuthStatus() {
+        try {
+            const response = await fetch('/api/auth/user', {
+                method: 'GET',
+                credentials: 'include'
+            });
+            
+            if (response.ok) {
+                const user = await response.json();
+                showUserSection(user);
+            } else {
+                showLoginSection();
+            }
+        } catch (error) {
+            console.log('인증 확인 중 오류 (정상적인 게스트 상태):', error);
+            showLoginSection();
+        }
+    }
+
+    function showLoginSection() {
+        if (loginSection && userSection) {
+            loginSection.classList.remove('d-none');
+            userSection.classList.add('d-none');
+        }
+    }
+
+    function showUserSection(user) {
+        if (loginSection && userSection && userName) {
+            loginSection.classList.add('d-none');
+            userSection.classList.remove('d-none');
+            
+            const displayName = user.firstName || user.email || '사용자';
+            userName.textContent = displayName;
         }
     }
 });

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { generateCruiseRecommendation } = require('../services/gemini');
 const SheetsService = require('../services/sheets');
-const { db, cruiseRecommendations } = require('../db');
+const { storage } = require('../server/storage');
 const htmlToDocx = require('html-to-docx');
 
 const sheetsService = new SheetsService();
@@ -32,7 +32,8 @@ router.post('/recommend', async (req, res) => {
         const userIp = req.ip || req.connection.remoteAddress || 'unknown';
         
         try {
-            await db.insert(cruiseRecommendations).values({
+            const recommendationData = {
+                userId: req.isAuthenticated?.() && req.user?.claims?.sub ? req.user.claims.sub : null,
                 sessionId: sessionId,
                 userIp: userIp,
                 region: userInput.region,
@@ -44,7 +45,9 @@ router.post('/recommend', async (req, res) => {
                 budget: userInput.budget,
                 additional: userInput.additional || '',
                 recommendation: recommendation
-            });
+            };
+
+            await storage.saveCruiseRecommendation(recommendationData);
             console.log('데이터베이스 저장 완료:', sessionId);
         } catch (dbError) {
             console.error('데이터베이스 저장 실패:', dbError);
