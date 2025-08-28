@@ -131,10 +131,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         </a>
                     </div>
                     <div class="col-md-6">
-                        <a href="https://www.htourplan.com/category/cruise/All?product_type=package" 
+                        <a href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" 
                            target="_blank" class="btn btn-outline-success btn-lg w-100 py-3 border-2">
-                            <i class="bi bi-ship-fill me-2"></i>현대투어플랜
-                            <br><small class="opacity-75">국내 크루즈 전문</small>
+                            <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT
+                            <br><small class="opacity-75">글로벌 크루즈 전문</small>
                         </a>
                     </div>
                 </div>
