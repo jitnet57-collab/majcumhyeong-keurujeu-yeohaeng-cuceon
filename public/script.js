@@ -474,6 +474,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            // 폰트 로딩 완료 대기
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            
+            // 충분한 렌더링 시간 확보
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // 스크롤을 최상단으로 이동
+            resultDiv.scrollTop = 0;
+            window.scrollTo(0, 0);
+            
             console.log('캡쳐 대상 요소 정보:', {
                 width: resultDiv.offsetWidth,
                 height: resultDiv.offsetHeight,
@@ -483,7 +495,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 4, // 최고 해상도 캡쳐 (4배)
+                scale: 5, // 최대 해상도 (5배)
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
@@ -493,7 +505,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 scrollY: 0,
                 windowWidth: resultDiv.scrollWidth,
                 windowHeight: resultDiv.scrollHeight,
-                foreignObjectRendering: true // 더 정확한 렌더링
+                foreignObjectRendering: true,
+                removeContainer: true,
+                imageTimeout: 0,
+                onclone: function(clonedDoc) {
+                    // 클론된 문서의 폰트 렌더링 개선
+                    const style = clonedDoc.createElement('style');
+                    style.innerHTML = `
+                        * { 
+                            -webkit-font-smoothing: antialiased !important;
+                            -moz-osx-font-smoothing: grayscale !important;
+                            text-rendering: optimizeLegibility !important;
+                        }
+                    `;
+                    clonedDoc.head.appendChild(style);
+                }
             });
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
@@ -739,7 +765,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 4, // 최고 해상도 캡쳐 (4배)
+                scale: 5, // 최대 해상도 (5배)
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
@@ -749,7 +775,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 scrollY: 0,
                 windowWidth: resultDiv.scrollWidth,
                 windowHeight: resultDiv.scrollHeight,
-                foreignObjectRendering: true // 더 정확한 렌더링
+                foreignObjectRendering: true,
+                removeContainer: true,
+                imageTimeout: 0,
+                onclone: function(clonedDoc) {
+                    // 클론된 문서의 폰트 렌더링 개선
+                    const style = clonedDoc.createElement('style');
+                    style.innerHTML = `
+                        * { 
+                            -webkit-font-smoothing: antialiased !important;
+                            -moz-osx-font-smoothing: grayscale !important;
+                            text-rendering: optimizeLegibility !important;
+                        }
+                    `;
+                    clonedDoc.head.appendChild(style);
+                }
             });
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
