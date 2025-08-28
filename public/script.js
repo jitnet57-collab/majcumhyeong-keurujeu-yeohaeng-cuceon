@@ -483,12 +483,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 3, // 고해상도 캡쳐 (3배)
+                scale: 4, // 최고 해상도 캡쳐 (4배)
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
                 width: resultDiv.scrollWidth,
-                height: resultDiv.scrollHeight
+                height: resultDiv.scrollHeight,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: resultDiv.scrollWidth,
+                windowHeight: resultDiv.scrollHeight,
+                foreignObjectRendering: true // 더 정확한 렌더링
             });
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
@@ -722,12 +727,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 3, // 고해상도 캡쳐 (3배)
+                scale: 4, // 최고 해상도 캡쳐 (4배)
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
                 width: resultDiv.scrollWidth,
-                height: resultDiv.scrollHeight
+                height: resultDiv.scrollHeight,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: resultDiv.scrollWidth,
+                windowHeight: resultDiv.scrollHeight,
+                foreignObjectRendering: true // 더 정확한 렌더링
             });
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
@@ -743,10 +753,10 @@ document.addEventListener('DOMContentLoaded', function() {
             
             console.log('이미지 데이터 크기:', Math.round(imageDataUrl.length / 1024), 'KB');
             
-            // 화면의 실제 텍스트 내용도 추출
-            const textContent = resultContent ? resultContent.innerText || resultContent.textContent || '' : '';
+            // 화면의 HTML 내용을 그대로 추출 (스타일 포함)
+            const htmlContent = resultDiv ? resultDiv.innerHTML : '';
             
-            // 이미지와 텍스트가 모두 포함된 완전한 HTML 생성
+            // HTML 형태 그대로 저장하는 완전한 문서 생성
             const completeHtml = `
 <!DOCTYPE html>
 <html>
@@ -758,27 +768,13 @@ document.addEventListener('DOMContentLoaded', function() {
             font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; 
             margin: 20px;
             line-height: 1.6;
+            background-color: white;
         }
         .header { 
             text-align: center; 
             margin-bottom: 30px;
             border-bottom: 2px solid #007bff;
             padding-bottom: 15px;
-        }
-        .screenshot { 
-            max-width: 100%; 
-            height: auto; 
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            margin: 20px 0;
-        }
-        .text-content {
-            margin-top: 30px;
-            padding: 20px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            white-space: pre-line;
         }
         .timestamp { 
             color: #666; 
@@ -788,6 +784,30 @@ document.addEventListener('DOMContentLoaded', function() {
             color: #2c3e50; 
             margin: 0;
         }
+        
+        /* 원본 스타일 복사 */
+        .cruise-card { background: white; padding: 25px; margin: 20px 0; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .cruise-title { color: #2c3e50; font-size: 28px; margin-bottom: 15px; font-weight: bold; }
+        .cruise-subtitle { color: #34495e; font-size: 22px; margin-bottom: 20px; }
+        .cruise-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .detail-item { background-color: #f8f9fa; padding: 15px; border-radius: 8px; }
+        .detail-label { font-weight: bold; color: #495057; margin-bottom: 5px; }
+        .detail-value { color: #2c3e50; }
+        .itinerary { margin-top: 25px; }
+        .day-item { background: #f1f3f4; margin: 10px 0; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; }
+        .day-header { font-weight: bold; color: #2c3e50; margin-bottom: 10px; }
+        .day-activities { margin-bottom: 10px; line-height: 1.6; }
+        .day-highlights { background: #e3f2fd; padding: 12px; border-radius: 6px; color: #1565c0; font-style: italic; }
+        .booking-info { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 10px; margin-top: 25px; }
+        .booking-title { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: white; }
+        .booking-item { background: rgba(255,255,255,0.1); padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .booking-label { font-weight: bold; margin-bottom: 8px; color: #e1f5fe; }
+        .booking-value { line-height: 1.6; color: white; }
+        .cruise-link { background: #28a745; color: white; padding: 15px 25px; border: none; border-radius: 8px; text-decoration: none; display: inline-block; margin: 10px 0; font-weight: bold; transition: all 0.3s ease; }
+        .additional-info { background: #fff3cd; border: 1px solid #ffeaa7; padding: 20px; border-radius: 8px; margin-top: 25px; }
+        h2, h3 { color: #2c3e50; }
+        .cruise-banner { text-align: center; margin-bottom: 20px; }
+        .cruise-banner img { max-width: 100%; height: auto; border-radius: 10px; }
     </style>
 </head>
 <body>
@@ -796,14 +816,8 @@ document.addEventListener('DOMContentLoaded', function() {
         <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
     </div>
     
-    <div style="text-align: center;">
-        <h2>화면 캡쳐</h2>
-        <img src="${imageDataUrl}" alt="크루즈 추천 결과" class="screenshot" />
-    </div>
-    
-    <div class="text-content">
-        <h2>추천 내용</h2>
-        ${textContent}
+    <div class="result-content">
+        ${htmlContent}
     </div>
 </body>
 </html>`;
