@@ -256,34 +256,68 @@ document.addEventListener('DOMContentLoaded', function() {
     // 화면 캡쳐 및 공유 기능
     window.captureAndShare = async function() {
         try {
-            if (navigator.share && 'canShare' in navigator) {
-                const canvas = await html2canvas(resultDiv);
-                canvas.toBlob(async (blob) => {
-                    const file = new File([blob], 'cruise-recommendation.png', { type: 'image/png' });
-                    if (navigator.canShare({ files: [file] })) {
+            console.log('캡쳐 시작');
+            
+            if (typeof html2canvas === 'undefined') {
+                alert('html2canvas 라이브러리가 로드되지 않았습니다.');
+                return;
+            }
+
+            const canvas = await html2canvas(resultDiv, {
+                backgroundColor: '#ffffff',
+                scale: 1,
+                useCORS: true,
+                allowTaint: false
+            });
+            
+            console.log('캡쳐 완료');
+
+            canvas.toBlob(async (blob) => {
+                console.log('Blob 생성 완료');
+                
+                const file = new File([blob], 'cruise-recommendation.png', { type: 'image/png' });
+                
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
                         await navigator.share({
                             title: '크루즈 여행 추천',
                             text: '맞춤형 크루즈 여행 추천 결과입니다.',
                             files: [file]
                         });
-                    } else {
-                        // 파일 공유를 지원하지 않으면 다운로드
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = 'cruise-recommendation.png';
-                        a.click();
-                        URL.revokeObjectURL(url);
+                        console.log('공유 성공');
+                    } catch (error) {
+                        if (error.name !== 'AbortError') {
+                            console.error('공유 오류:', error);
+                        }
+                        // 공유 실패시 다운로드
+                        downloadImageFile(blob);
                     }
-                });
-            } else {
-                showError('화면 캡쳐 기능을 지원하지 않는 브라우저입니다.');
-            }
+                } else {
+                    // Web Share API 지원하지 않으면 다운로드
+                    downloadImageFile(blob);
+                }
+            }, 'image/png');
         } catch (error) {
             console.error('캡쳐 오류:', error);
-            showError('캡쳐 중 오류가 발생했습니다.');
+            alert('캡쳐 중 오류가 발생했습니다: ' + error.message);
         }
     };
+    
+    // 버튼용 캡쳐 기능
+    window.captureScreen = window.captureAndShare;
+    
+    // 이미지 다운로드 헬퍼 함수
+    function downloadImageFile(blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cruise-recommendation.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        console.log('다운로드 완료');
+    }
     
     window.shareContent = function() {
         const text = resultContent.innerText;
@@ -764,34 +798,66 @@ document.addEventListener('DOMContentLoaded', function() {
     // 기록 모달 캡쳐 기능
     async function captureHistoryModal() {
         try {
-            const modalElement = document.getElementById('historyDetailModal');
-            if (navigator.share && 'canShare' in navigator) {
-                const canvas = await html2canvas(modalElement);
-                canvas.toBlob(async (blob) => {
-                    const file = new File([blob], 'cruise-history-detail.png', { type: 'image/png' });
-                    if (navigator.canShare({ files: [file] })) {
+            console.log('기록 모달 캡쳐 시작');
+            
+            if (typeof html2canvas === 'undefined') {
+                alert('html2canvas 라이브러리가 로드되지 않았습니다.');
+                return;
+            }
+
+            const modalElement = document.getElementById('historyDetailContent');
+            
+            const canvas = await html2canvas(modalElement, {
+                backgroundColor: '#ffffff',
+                scale: 1,
+                useCORS: true,
+                allowTaint: false
+            });
+            
+            console.log('기록 모달 캡쳐 완료');
+
+            canvas.toBlob(async (blob) => {
+                console.log('Blob 생성 완료');
+                
+                const file = new File([blob], 'cruise-history-detail.png', { type: 'image/png' });
+                
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
                         await navigator.share({
                             title: '크루즈 추천 기록',
                             text: '저장된 크루즈 추천 기록입니다.',
                             files: [file]
                         });
-                    } else {
-                        // 파일 공유를 지원하지 않으면 다운로드
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = 'cruise-history-detail.png';
-                        a.click();
-                        URL.revokeObjectURL(url);
+                        console.log('공유 성공');
+                    } catch (error) {
+                        if (error.name !== 'AbortError') {
+                            console.error('공유 오류:', error);
+                        }
+                        // 공유 실패시 다운로드
+                        downloadHistoryImage(blob);
                     }
-                });
-            } else {
-                alert('화면 캡쳐 기능을 지원하지 않는 브라우저입니다.');
-            }
+                } else {
+                    // Web Share API 지원하지 않으면 다운로드
+                    downloadHistoryImage(blob);
+                }
+            }, 'image/png');
         } catch (error) {
             console.error('캡쳐 오류:', error);
-            alert('캡쳐 중 오류가 발생했습니다.');
+            alert('캡쳐 중 오류가 발생했습니다: ' + error.message);
         }
+    }
+    
+    // 기록 이미지 다운로드 헬퍼 함수
+    function downloadHistoryImage(blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cruise-history-detail.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        console.log('기록 이미지 다운로드 완료');
     }
 
     // 기록 모달 공유 기능
