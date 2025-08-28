@@ -474,18 +474,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 폰트 로딩 완료 대기
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-            }
-            
-            // 충분한 렌더링 시간 확보
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            
-            // 스크롤을 최상단으로 이동
-            resultDiv.scrollTop = 0;
-            window.scrollTo(0, 0);
-            
             console.log('캡쳐 대상 요소 정보:', {
                 width: resultDiv.offsetWidth,
                 height: resultDiv.offsetHeight,
@@ -493,55 +481,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 scrollHeight: resultDiv.scrollHeight
             });
 
-            console.log('=== 고해상도 캡쳐 시작 ===');
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 6, // 최대 해상도 (6배) - 초고해상도
+                scale: 2, // 해상도 향상
                 useCORS: true,
                 allowTaint: false,
-                logging: true, // 디버깅용 로그 활성화
+                logging: false,
                 width: resultDiv.scrollWidth,
-                height: resultDiv.scrollHeight,
-                scrollX: 0,
-                scrollY: 0,
-                windowWidth: resultDiv.scrollWidth,
-                windowHeight: resultDiv.scrollHeight,
-                foreignObjectRendering: true,
-                removeContainer: true,
-                imageTimeout: 0,
-                ignoreElements: function(element) {
-                    // 불필요한 요소 제외
-                    return element.classList.contains('no-capture');
-                },
-                onclone: function(clonedDoc) {
-                    // 클론된 문서의 렌더링 품질 극대화
-                    const style = clonedDoc.createElement('style');
-                    style.innerHTML = `
-                        * { 
-                            -webkit-font-smoothing: antialiased !important;
-                            -moz-osx-font-smoothing: grayscale !important;
-                            text-rendering: optimizeLegibility !important;
-                            image-rendering: -webkit-optimize-contrast !important;
-                            image-rendering: crisp-edges !important;
-                            font-optical-sizing: auto !important;
-                            text-shadow: none !important;
-                        }
-                        body {
-                            transform: scale(1) !important;
-                            zoom: 1 !important;
-                        }
-                    `;
-                    clonedDoc.head.appendChild(style);
-                    
-                    // 모든 이미지 최적화
-                    const images = clonedDoc.querySelectorAll('img');
-                    images.forEach(img => {
-                        img.style.imageRendering = 'crisp-edges';
-                        img.style.imageRendering = '-webkit-optimize-contrast';
-                    });
-                }
+                height: resultDiv.scrollHeight
             });
-            console.log('=== 캡쳐 완료 ===');
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
 
@@ -550,30 +498,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 강제로 JPG 생성
-            console.log('=== JPG 변환 시작 ===');
-            
-            try {
-                // JPEG 형식으로 변환 (최고 품질)
-                const jpegDataUrl = canvas.toDataURL('image/jpeg', 1.0);
-                console.log('JPEG DataURL 생성 완료, 크기:', Math.round(jpegDataUrl.length / 1024), 'KB');
+            canvas.toBlob((blob) => {
+                console.log('Blob 생성 완료', 'size:', blob ? blob.size : 0);
                 
-                // Base64를 Blob으로 변환
-                const byteCharacters = atob(jpegDataUrl.split(',')[1]);
-                const byteNumbers = new Array(byteCharacters.length);
-                for (let i = 0; i < byteCharacters.length; i++) {
-                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                if (!blob || blob.size === 0) {
+                    console.error('이미지 Blob 생성 실패');
+                    return;
                 }
-                const byteArray = new Uint8Array(byteNumbers);
-                const jpegBlob = new Blob([byteArray], { type: 'image/jpeg' });
                 
-                console.log('JPEG Blob 생성 완료:', jpegBlob.size, 'bytes, type:', jpegBlob.type);
-                downloadImageFile(jpegBlob, 'jpg');
-                
-            } catch (error) {
-                console.error('JPG 변환 실패:', error);
-                alert('이미지 변환에 실패했습니다. 다시 시도해주세요.');
-            }
+                downloadImageFile(blob);
+            }, 'image/jpeg', 0.9); // JPEG로 90% 품질로 압축
         } catch (error) {
             console.error('캡쳐 오류:', error);
             downloadImageFile(null);
@@ -583,11 +517,22 @@ document.addEventListener('DOMContentLoaded', function() {
     // 버튼용 캡쳐 기능
     window.captureScreen = window.captureAndShare;
     
-    // JPG 이미지 다운로드 함수 (텍스트 다운로드 제거)
-    function downloadImageFile(blob, forceExtension = null) {
+    // 이미지 다운로드 헬퍼 함수
+    function downloadImageFile(blob) {
         if (!blob) {
-            console.error('캡쳐 실패 - JPG 파일 생성 불가');
-            alert('캡쳐에 실패했습니다. 페이지를 새로고침하고 다시 시도해주세요.');
+            console.log('Blob이 없어 텍스트 버전 다운로드');
+            // Blob이 없으면 텍스트 버전 다운로드
+            const textContent = resultContent ? resultContent.innerText : '크루즈 추천 결과';
+            const textBlob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(textBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            console.log('텍스트 다운로드 완료');
             return;
         }
         
@@ -595,25 +540,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            
-            // 무조건 JPG로 저장
-            const fileExtension = 'jpg';
-            a.download = `cruise-recommendation-${new Date().getTime()}.${fileExtension}`;
-            
-            console.log('=== JPG 다운로드 실행 ===');
-            console.log('파일명:', a.download);
-            console.log('Blob 타입:', blob.type);
-            console.log('Blob 크기:', blob.size, 'bytes');
-            
+            a.download = `cruise-recommendation-${new Date().getTime()}.png`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            
-            console.log('=== JPG 다운로드 완료 ===');
+            console.log('이미지 다운로드 완료');
         } catch (error) {
-            console.error('JPG 다운로드 오류:', error);
-            alert('파일 다운로드에 실패했습니다.');
+            console.error('다운로드 오류:', error);
         }
     }
     
@@ -785,55 +719,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            console.log('=== 고해상도 캡쳐 시작 ===');
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 6, // 최대 해상도 (6배) - 초고해상도
+                scale: 2, // 더 선명한 캡쳐
                 useCORS: true,
                 allowTaint: false,
-                logging: true, // 디버깅용 로그 활성화
+                logging: false,
                 width: resultDiv.scrollWidth,
-                height: resultDiv.scrollHeight,
-                scrollX: 0,
-                scrollY: 0,
-                windowWidth: resultDiv.scrollWidth,
-                windowHeight: resultDiv.scrollHeight,
-                foreignObjectRendering: true,
-                removeContainer: true,
-                imageTimeout: 0,
-                ignoreElements: function(element) {
-                    // 불필요한 요소 제외
-                    return element.classList.contains('no-capture');
-                },
-                onclone: function(clonedDoc) {
-                    // 클론된 문서의 렌더링 품질 극대화
-                    const style = clonedDoc.createElement('style');
-                    style.innerHTML = `
-                        * { 
-                            -webkit-font-smoothing: antialiased !important;
-                            -moz-osx-font-smoothing: grayscale !important;
-                            text-rendering: optimizeLegibility !important;
-                            image-rendering: -webkit-optimize-contrast !important;
-                            image-rendering: crisp-edges !important;
-                            font-optical-sizing: auto !important;
-                            text-shadow: none !important;
-                        }
-                        body {
-                            transform: scale(1) !important;
-                            zoom: 1 !important;
-                        }
-                    `;
-                    clonedDoc.head.appendChild(style);
-                    
-                    // 모든 이미지 최적화
-                    const images = clonedDoc.querySelectorAll('img');
-                    images.forEach(img => {
-                        img.style.imageRendering = 'crisp-edges';
-                        img.style.imageRendering = '-webkit-optimize-contrast';
-                    });
-                }
+                height: resultDiv.scrollHeight
             });
-            console.log('=== 캡쳐 완료 ===');
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
 
@@ -843,70 +737,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 캔버스를 압축된 JPEG 이미지로 변환
-            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            // 캔버스를 압축된 JPEG 이미지로 변환 (더 작은 파일 크기)
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8); // 80% 품질로 압축
             
             console.log('이미지 데이터 크기:', Math.round(imageDataUrl.length / 1024), 'KB');
             
-            // 화면의 HTML 내용을 그대로 추출 (스타일 포함)
-            const htmlContent = resultDiv ? resultDiv.innerHTML : '';
-            
-            // 현재 폼의 검색 조건 수집
-            const searchConditions = {
-                region: document.getElementById('region')?.value || '',
-                people: document.getElementById('people')?.value || '',
-                gender: document.getElementById('gender')?.value || '',
-                age: document.getElementById('age')?.value || '',
-                style: document.getElementById('style')?.value || '',
-                days: document.getElementById('days')?.value || '',
-                budget: document.getElementById('budget')?.value || '',
-                additional: document.getElementById('additional')?.value || ''
-            };
-            
-            // 검색 조건 HTML 생성
-            const searchConditionsHtml = `
-            <div class="search-conditions">
-                <h2>검색 조건</h2>
-                <div class="condition-grid">
-                    <div class="condition-item">
-                        <div class="condition-label">지역:</div>
-                        <div class="condition-value">${searchConditions.region}</div>
-                    </div>
-                    <div class="condition-item">
-                        <div class="condition-label">인원:</div>
-                        <div class="condition-value">${searchConditions.people}</div>
-                    </div>
-                    <div class="condition-item">
-                        <div class="condition-label">성별:</div>
-                        <div class="condition-value">${searchConditions.gender}</div>
-                    </div>
-                    <div class="condition-item">
-                        <div class="condition-label">나이대:</div>
-                        <div class="condition-value">${searchConditions.age}</div>
-                    </div>
-                    <div class="condition-item">
-                        <div class="condition-label">스타일:</div>
-                        <div class="condition-value">${searchConditions.style}</div>
-                    </div>
-                    <div class="condition-item">
-                        <div class="condition-label">기간:</div>
-                        <div class="condition-value">${searchConditions.days}</div>
-                    </div>
-                    <div class="condition-item">
-                        <div class="condition-label">예산:</div>
-                        <div class="condition-value">${searchConditions.budget}</div>
-                    </div>
-                    ${searchConditions.additional ? `
-                    <div class="condition-item" style="grid-column: 1 / -1;">
-                        <div class="condition-label">추가 요청사항:</div>
-                        <div class="condition-value">${searchConditions.additional}</div>
-                    </div>
-                    ` : ''}
-                </div>
-            </div>`;
-            
-            // HTML 형태 그대로 저장하는 완전한 문서 생성
-            const completeHtml = `
+            // 이미지가 포함된 HTML 생성
+            const htmlWithImage = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -916,108 +753,27 @@ document.addEventListener('DOMContentLoaded', function() {
         body { 
             font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; 
             margin: 20px;
-            line-height: 1.6;
-            background-color: white;
+            text-align: center;
         }
-        .header { 
-            text-align: center; 
-            margin-bottom: 30px;
-            border-bottom: 2px solid #007bff;
-            padding-bottom: 15px;
+        .screenshot { 
+            max-width: 100%; 
+            height: auto; 
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
+        h1 { color: #2c3e50; margin-bottom: 20px; }
         .timestamp { 
             color: #666; 
             font-size: 12px; 
-        }
-        h1 { 
-            color: #2c3e50; 
-            margin: 0;
-        }
-        
-        /* 검색 조건 스타일 */
-        .search-conditions {
-            background: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 30px;
-        }
-        .search-conditions h2 {
-            color: #2c3e50;
-            font-size: 18px;
-            margin-bottom: 15px;
-            border-bottom: 2px solid #007bff;
-            padding-bottom: 8px;
-        }
-        .condition-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-        .condition-item {
-            background: white;
-            padding: 10px;
-            border-radius: 5px;
-            border: 1px solid #e9ecef;
-        }
-        .condition-label {
-            font-weight: bold;
-            color: #495057;
-            margin-bottom: 5px;
-            font-size: 14px;
-        }
-        .condition-value {
-            color: #2c3e50;
-            font-size: 14px;
-        }
-        
-        /* 원본 스타일 복사 */
-        .cruise-card { background: white; padding: 25px; margin: 20px 0; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .cruise-title { color: #2c3e50; font-size: 28px; margin-bottom: 15px; font-weight: bold; }
-        .cruise-subtitle { color: #34495e; font-size: 22px; margin-bottom: 20px; }
-        .cruise-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
-        .detail-item { background-color: #f8f9fa; padding: 15px; border-radius: 8px; }
-        .detail-label { font-weight: bold; color: #495057; margin-bottom: 5px; }
-        .detail-value { color: #2c3e50; }
-        .itinerary { margin-top: 25px; }
-        .day-item { background: #f1f3f4; margin: 10px 0; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; }
-        .day-header { font-weight: bold; color: #2c3e50; margin-bottom: 10px; }
-        .day-activities { margin-bottom: 10px; line-height: 1.6; }
-        .day-highlights { background: #e3f2fd; padding: 12px; border-radius: 6px; color: #1565c0; font-style: italic; }
-        .booking-info { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 10px; margin-top: 25px; }
-        .booking-title { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: white; }
-        .booking-item { background: rgba(255,255,255,0.1); padding: 15px; margin: 10px 0; border-radius: 8px; }
-        .booking-label { font-weight: bold; margin-bottom: 8px; color: #e1f5fe; }
-        .booking-value { line-height: 1.6; color: white; }
-        .cruise-link { background: #28a745; color: white; padding: 15px 25px; border: none; border-radius: 8px; text-decoration: none; display: inline-block; margin: 10px 0; font-weight: bold; transition: all 0.3s ease; }
-        .additional-info { background: #fff3cd; border: 1px solid #ffeaa7; padding: 20px; border-radius: 8px; margin-top: 25px; }
-        h2, h3 { color: #2c3e50; }
-        .cruise-banner { text-align: center; margin-bottom: 20px; }
-        .cruise-banner img { max-width: 100%; height: auto; border-radius: 10px; }
-        
-        .result-section h2 {
-            color: #2c3e50;
-            font-size: 18px;
-            margin: 30px 0 15px 0;
-            border-bottom: 2px solid #007bff;
-            padding-bottom: 8px;
+            margin-top: 10px; 
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>크루즈 여행 추천</h1>
-        <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
-    </div>
-    
-    ${searchConditionsHtml}
-    
-    <div class="result-section">
-        <h2>추천 결과</h2>
-        <div class="result-content">
-            ${htmlContent}
-        </div>
-    </div>
+    <h1>크루즈 여행 추천</h1>
+    <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
+    <img src="${imageDataUrl}" alt="크루즈 추천 결과" class="screenshot" />
 </body>
 </html>`;
 
@@ -1028,7 +784,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        content: completeHtml
+                        content: htmlWithImage
                     })
                 });
                 
