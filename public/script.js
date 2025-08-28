@@ -320,25 +320,46 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     window.shareContent = function() {
+        console.log('공유하기 시작');
         const text = resultContent.innerText;
+        
         if (navigator.share) {
             navigator.share({
                 title: '크루즈 여행 추천',
                 text: text
-            }).catch(err => console.log('공유 취소됨', err));
-        } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(text).then(() => {
-                alert('추천 내용이 클립보드에 복사되었습니다.');
-            }).catch(() => {
-                showError('클립보드 복사에 실패했습니다.');
+            }).then(() => {
+                console.log('공유 성공');
+            }).catch(err => {
+                console.log('공유 취소됨 또는 실패:', err);
+                // 공유 실패시 클립보드로 복사 시도
+                fallbackToClipboard(text);
             });
         } else {
-            showError('공유 기능을 지원하지 않는 브라우저입니다.');
+            // Web Share API 지원하지 않으면 클립보드로 복사
+            fallbackToClipboard(text);
         }
     };
     
+    // 클립보드 복사 대체 함수
+    function fallbackToClipboard(text) {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('추천 내용이 클립보드에 복사되었습니다.');
+                console.log('클립보드 복사 성공');
+            }).catch(() => {
+                alert('클립보드 복사에 실패했습니다.');
+                console.log('클립보드 복사 실패');
+            });
+        } else {
+            alert('공유 기능을 지원하지 않는 브라우저입니다.');
+            console.log('공유 기능 미지원');
+        }
+    }
+    
     window.downloadWordFile = async function() {
         try {
+            console.log('Word 다운로드 시작');
+            
             const response = await fetch('/api/download-word', {
                 method: 'POST',
                 headers: {
@@ -349,8 +370,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 })
             });
             
+            console.log('API 응답 상태:', response.status);
+            
             if (response.ok) {
                 const blob = await response.blob();
+                console.log('Blob 생성 완료:', blob.size);
+                
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -359,12 +384,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 a.click();
                 window.URL.revokeObjectURL(url);
                 document.body.removeChild(a);
+                
+                console.log('Word 파일 다운로드 완료');
             } else {
-                throw new Error('다운로드 실패');
+                const errorText = await response.text();
+                throw new Error(`다운로드 실패: ${response.status} - ${errorText}`);
             }
         } catch (error) {
             console.error('Word 파일 다운로드 오류:', error);
-            showError('Word 파일 다운로드 중 오류가 발생했습니다.');
+            alert('Word 파일 다운로드 중 오류가 발생했습니다: ' + error.message);
         }
     };
     
