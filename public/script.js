@@ -393,17 +393,50 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            // resultDiv가 존재하고 표시되고 있는지 확인
+            if (!resultDiv || resultDiv.style.display === 'none') {
+                alert('추천 결과가 표시되지 않았습니다. 먼저 크루즈 추천을 받아주세요.');
+                return;
+            }
+
+            // 스크롤을 결과 영역으로 이동
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // 잠시 대기 후 캡쳐 (스크롤 완료 대기)
+            await new Promise(resolve => setTimeout(resolve, 500));
+
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 1,
+                scale: 2, // 해상도 향상
                 useCORS: true,
-                allowTaint: false
+                allowTaint: false,
+                height: resultDiv.scrollHeight,
+                width: resultDiv.scrollWidth,
+                scrollX: 0,
+                scrollY: 0,
+                logging: false
             });
             
-            console.log('캡쳐 완료');
+            console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
+
+            // 캔버스가 비어있는지 확인
+            const context = canvas.getContext('2d');
+            const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+            const isEmpty = imageData.data.every(pixel => pixel === 0 || pixel === 255);
+            
+            if (isEmpty || canvas.width === 0 || canvas.height === 0) {
+                console.error('캡쳐된 이미지가 비어있습니다');
+                alert('화면 캡쳐에 실패했습니다. 페이지를 새로고침 후 다시 시도해주세요.');
+                return;
+            }
 
             canvas.toBlob(async (blob) => {
-                console.log('Blob 생성 완료');
+                console.log('Blob 생성 완료', 'size:', blob.size);
+                
+                if (blob.size === 0) {
+                    alert('이미지 생성에 실패했습니다.');
+                    return;
+                }
                 
                 const file = new File([blob], 'cruise-recommendation.png', { type: 'image/png' });
                 
@@ -601,13 +634,49 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             console.log('Word 다운로드 시작');
             
+            // resultContent가 존재하고 내용이 있는지 확인
+            if (!resultContent || !resultContent.innerHTML.trim()) {
+                alert('다운로드할 추천 결과가 없습니다. 먼저 크루즈 추천을 받아주세요.');
+                return;
+            }
+
+            // HTML 내용 정리 및 검증
+            let htmlContent = resultContent.innerHTML.trim();
+            console.log('HTML 내용 길이:', htmlContent.length);
+            console.log('HTML 내용 미리보기:', htmlContent.substring(0, 200) + '...');
+            
+            // 기본 HTML 구조 추가
+            const fullHtmlContent = `
+                <html>
+                <head>
+                    <meta charset="utf-8">
+                    <title>크루즈 여행 추천</title>
+                    <style>
+                        body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; line-height: 1.6; }
+                        .cruise-info { background-color: #f8f9fa; padding: 15px; margin: 10px 0; border-radius: 8px; }
+                        .itinerary-day { background-color: #f0f8ff; padding: 10px; margin: 8px 0; border-radius: 5px; }
+                        .highlight { background-color: #e8f5e8; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
+                        .info-item { margin: 8px 0; }
+                        h4, h5 { color: #2c3e50; }
+                        .travel-partners { display: none; }
+                        .action-buttons { display: none; }
+                        .cruise-link-info { display: none; }
+                    </style>
+                </head>
+                <body>
+                    <h1>맞춤형 크루즈 여행 추천</h1>
+                    ${htmlContent}
+                </body>
+                </html>
+            `;
+            
             const response = await fetch('/api/download-word', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    content: resultContent.innerHTML
+                    content: fullHtmlContent
                 })
             });
             
@@ -617,10 +686,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 const blob = await response.blob();
                 console.log('Blob 생성 완료:', blob.size);
                 
+                if (blob.size === 0) {
+                    throw new Error('생성된 Word 파일이 비어있습니다.');
+                }
+                
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'cruise-recommendation.docx';
+                a.download = `cruise-recommendation-${new Date().getTime()}.docx`;
                 document.body.appendChild(a);
                 a.click();
                 window.URL.revokeObjectURL(url);
