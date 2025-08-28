@@ -468,7 +468,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // 결과 요소 확인
-            const resultDiv = document.getElementById('result');
+            const resultDiv = document.getElementById('recommendResult');
             if (!resultDiv) {
                 console.error('결과 요소를 찾을 수 없습니다.');
                 alert('캡쳐할 내용이 없습니다. 먼저 크루즈 추천을 받아주세요.');
@@ -883,6 +883,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // 화면의 HTML 내용을 그대로 추출 (스타일 포함)
             const htmlContent = resultDiv ? resultDiv.innerHTML : '';
+            console.log('HTML 내용 크기:', htmlContent.length, '문자');
             
             // 현재 폼의 검색 조건 수집
             const searchConditions = {
@@ -938,7 +939,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>`;
             
-            // HTML 형태 그대로 저장하는 완전한 문서 생성
+            // HTML 형태 그대로 저장하는 완전한 Word용 문서 생성
+            console.log('=== HTML Word 문서 생성 시작 ===');
             const completeHtml = `
 <!DOCTYPE html>
 <html>
@@ -1055,6 +1057,9 @@ document.addEventListener('DOMContentLoaded', function() {
 </html>`;
 
             try {
+                console.log('=== Word API 요청 시작 ===');
+                console.log('전송할 HTML 크기:', completeHtml.length, '문자');
+                
                 const response = await fetch('/api/download-word', {
                     method: 'POST',
                     headers: {
@@ -1065,7 +1070,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                 });
                 
-                console.log('API 응답 상태:', response.status);
+                console.log('=== Word API 응답 받음 ===');
+                console.log('응답 상태:', response.status);
                 
                 if (response.ok) {
                     const blob = await response.blob();
