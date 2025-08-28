@@ -227,17 +227,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 </h5>
                 <div class="row g-2">
                     <div class="col-md-4">
-                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="captureScreen()">
+                        <button id="captureBtn" class="btn btn-outline-secondary btn-sm w-100">
                             <i class="bi bi-camera me-1"></i>화면 캡쳐
                         </button>
                     </div>
                     <div class="col-md-4">
-                        <button class="btn btn-outline-info btn-sm w-100" onclick="shareContent()">
+                        <button id="shareBtn" class="btn btn-outline-info btn-sm w-100">
                             <i class="bi bi-share me-1"></i>공유하기
                         </button>
                     </div>
                     <div class="col-md-4">
-                        <button class="btn btn-outline-warning btn-sm w-100" onclick="downloadWordFile()">
+                        <button id="downloadBtn" class="btn btn-outline-warning btn-sm w-100">
                             <i class="bi bi-file-earmark-word me-1"></i>Word 다운로드
                         </button>
                     </div>
@@ -247,6 +247,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
         resultContent.innerHTML = DOMPurify.sanitize(html);
         resultDiv.style.display = 'block';
+        
+        // 버튼 이벤트 리스너 추가 (DOMPurify 후에)
+        setTimeout(() => {
+            const captureBtn = document.getElementById('captureBtn');
+            const shareBtn = document.getElementById('shareBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            if (captureBtn) {
+                captureBtn.addEventListener('click', () => {
+                    console.log('화면 캡쳐 버튼 클릭됨');
+                    window.captureScreen();
+                });
+            }
+            
+            if (shareBtn) {
+                shareBtn.addEventListener('click', () => {
+                    console.log('공유하기 버튼 클릭됨');
+                    window.shareContent();
+                });
+            }
+            
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', () => {
+                    console.log('Word 다운로드 버튼 클릭됨');
+                    window.downloadWordFile();
+                });
+            }
+        }, 100);
         
         // 결과 영역으로 스크롤
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
