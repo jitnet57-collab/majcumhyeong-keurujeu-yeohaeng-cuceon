@@ -503,16 +503,20 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            canvas.toBlob((blob) => {
-                console.log('Blob 생성 완료', 'size:', blob ? blob.size : 0);
-                
-                if (!blob || blob.size === 0) {
-                    console.error('이미지 Blob 생성 실패');
-                    return;
-                }
-                
-                downloadImageFile(blob);
-            }, 'image/png'); // PNG로 무손실 압축
+            // PNG 형식으로 직접 변환
+            const pngDataUrl = canvas.toDataURL('image/png');
+            
+            // Data URL을 Blob으로 변환
+            fetch(pngDataUrl)
+                .then(res => res.blob())
+                .then(blob => {
+                    console.log('PNG Blob 생성 완료', 'size:', blob.size, 'type:', blob.type);
+                    downloadImageFile(blob, 'png');
+                })
+                .catch(error => {
+                    console.error('PNG Blob 생성 오류:', error);
+                    downloadImageFile(null);
+                });
         } catch (error) {
             console.error('캡쳐 오류:', error);
             downloadImageFile(null);
@@ -523,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.captureScreen = window.captureAndShare;
     
     // 이미지 다운로드 헬퍼 함수
-    function downloadImageFile(blob) {
+    function downloadImageFile(blob, forceExtension = null) {
         if (!blob) {
             console.log('Blob이 없어 텍스트 버전 다운로드');
             // Blob이 없으면 텍스트 버전 다운로드
@@ -545,13 +549,21 @@ document.addEventListener('DOMContentLoaded', function() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            const fileExtension = blob.type.includes('png') ? 'png' : 'jpg';
+            
+            // 강제 확장자가 있으면 사용, 아니면 blob type에서 확인
+            let fileExtension = forceExtension;
+            if (!fileExtension) {
+                fileExtension = blob.type.includes('png') ? 'png' : 'jpg';
+            }
+            
             a.download = `cruise-recommendation-${new Date().getTime()}.${fileExtension}`;
+            console.log('다운로드 파일:', a.download, 'Type:', blob.type);
+            
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            console.log('이미지 다운로드 완료');
+            console.log('이미지 다운로드 완료 - 확장자:', fileExtension);
         } catch (error) {
             console.error('다운로드 오류:', error);
         }
