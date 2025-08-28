@@ -455,128 +455,161 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // 화면 캡쳐 및 공유 기능
+    // 개선된 화면 캡쳐 및 공유 기능 - 에러 처리 강화
     window.captureAndShare = async function() {
+        console.log('=== 캡쳐 시작 ===');
+        
         try {
-            console.log('캡쳐 시작');
-            
-            // html2canvas 라이브러리 확인
+            // 필수 라이브러리 확인
             if (typeof html2canvas === 'undefined') {
                 console.error('html2canvas 라이브러리가 로드되지 않았습니다.');
-                // 라이브러리가 없어도 다운로드 실행
-                downloadImageFile(null);
+                alert('캡쳐 라이브러리 로딩에 실패했습니다. 페이지를 새로고침해주세요.');
                 return;
             }
 
-            // resultDiv가 존재하고 표시되고 있는지 확인
-            if (!resultDiv || resultDiv.style.display === 'none') {
+            // 결과 요소 확인
+            const resultDiv = document.getElementById('result');
+            if (!resultDiv) {
+                console.error('결과 요소를 찾을 수 없습니다.');
+                alert('캡쳐할 내용이 없습니다. 먼저 크루즈 추천을 받아주세요.');
+                return;
+            }
+
+            if (resultDiv.style.display === 'none' || resultDiv.offsetWidth === 0) {
                 console.error('추천 결과가 표시되지 않았습니다.');
+                alert('추천 결과가 표시되지 않았습니다. 다시 시도해주세요.');
                 return;
             }
 
-            // 폰트 로딩 완료 대기
-            if (document.fonts && document.fonts.ready) {
-                await document.fonts.ready;
-            }
-            
-            // 충분한 렌더링 시간 확보
-            await new Promise(resolve => setTimeout(resolve, 1500));
-            
-            // 스크롤을 최상단으로 이동
-            resultDiv.scrollTop = 0;
-            window.scrollTo(0, 0);
-            
-            console.log('캡쳐 대상 요소 정보:', {
-                width: resultDiv.offsetWidth,
-                height: resultDiv.offsetHeight,
-                scrollWidth: resultDiv.scrollWidth,
-                scrollHeight: resultDiv.scrollHeight
-            });
+            // 로딩 상태 표시
+            const loadingToast = document.createElement('div');
+            loadingToast.className = 'position-fixed top-0 start-50 translate-middle-x bg-primary text-white p-3 rounded-bottom';
+            loadingToast.style.zIndex = '9999';
+            loadingToast.innerHTML = '<i class="bi bi-camera-fill me-2"></i>고해상도 캡쳐 중...';
+            document.body.appendChild(loadingToast);
 
-            console.log('=== 고해상도 캡쳐 시작 ===');
-            const canvas = await html2canvas(resultDiv, {
-                backgroundColor: '#ffffff',
-                scale: 6, // 최대 해상도 (6배) - 초고해상도
-                useCORS: true,
-                allowTaint: false,
-                logging: true, // 디버깅용 로그 활성화
-                width: resultDiv.scrollWidth,
-                height: resultDiv.scrollHeight,
-                scrollX: 0,
-                scrollY: 0,
-                windowWidth: resultDiv.scrollWidth,
-                windowHeight: resultDiv.scrollHeight,
-                foreignObjectRendering: true,
-                removeContainer: true,
-                imageTimeout: 0,
-                ignoreElements: function(element) {
-                    // 불필요한 요소 제외
-                    return element.classList.contains('no-capture');
-                },
-                onclone: function(clonedDoc) {
-                    // 클론된 문서의 렌더링 품질 극대화
-                    const style = clonedDoc.createElement('style');
-                    style.innerHTML = `
-                        * { 
-                            -webkit-font-smoothing: antialiased !important;
-                            -moz-osx-font-smoothing: grayscale !important;
-                            text-rendering: optimizeLegibility !important;
-                            image-rendering: -webkit-optimize-contrast !important;
-                            image-rendering: crisp-edges !important;
-                            font-optical-sizing: auto !important;
-                            text-shadow: none !important;
-                        }
-                        body {
-                            transform: scale(1) !important;
-                            zoom: 1 !important;
-                        }
-                    `;
-                    clonedDoc.head.appendChild(style);
-                    
-                    // 모든 이미지 최적화
-                    const images = clonedDoc.querySelectorAll('img');
-                    images.forEach(img => {
-                        img.style.imageRendering = 'crisp-edges';
-                        img.style.imageRendering = '-webkit-optimize-contrast';
-                    });
-                }
-            });
-            console.log('=== 캡쳐 완료 ===');
-            
-            console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
-
-            if (canvas.width === 0 || canvas.height === 0) {
-                console.error('캡쳐된 캔버스 크기가 0입니다');
-                return;
-            }
-
-            // 강제로 JPG 생성
-            console.log('=== JPG 변환 시작 ===');
-            
             try {
-                // JPEG 형식으로 변환 (최고 품질)
-                const jpegDataUrl = canvas.toDataURL('image/jpeg', 1.0);
-                console.log('JPEG DataURL 생성 완료, 크기:', Math.round(jpegDataUrl.length / 1024), 'KB');
-                
-                // Base64를 Blob으로 변환
-                const byteCharacters = atob(jpegDataUrl.split(',')[1]);
-                const byteNumbers = new Array(byteCharacters.length);
-                for (let i = 0; i < byteCharacters.length; i++) {
-                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                // 폰트 로딩 완료 대기
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
                 }
-                const byteArray = new Uint8Array(byteNumbers);
-                const jpegBlob = new Blob([byteArray], { type: 'image/jpeg' });
                 
-                console.log('JPEG Blob 생성 완료:', jpegBlob.size, 'bytes, type:', jpegBlob.type);
+                // 렌더링 안정화 대기
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // 스크롤 초기화
+                resultDiv.scrollTop = 0;
+                window.scrollTo(0, 0);
+                
+                console.log('캡쳐 대상 정보:', {
+                    width: resultDiv.offsetWidth,
+                    height: resultDiv.offsetHeight,
+                    scrollWidth: resultDiv.scrollWidth,
+                    scrollHeight: resultDiv.scrollHeight
+                });
+
+                // 메모리 부족 에러 방지를 위한 스케일 조정
+                const maxSize = resultDiv.scrollWidth * resultDiv.scrollHeight;
+                let scale = 6;
+                if (maxSize > 2000000) scale = 4; // 매우 큰 경우
+                else if (maxSize > 1000000) scale = 5; // 큰 경우
+
+                console.log('=== 고해상도 캡쳐 시작 (스케일:', scale, ') ===');
+                
+                const canvas = await html2canvas(resultDiv, {
+                    backgroundColor: '#ffffff',
+                    scale: scale,
+                    useCORS: true,
+                    allowTaint: false,
+                    logging: false,
+                    width: resultDiv.scrollWidth,
+                    height: resultDiv.scrollHeight,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: resultDiv.scrollWidth,
+                    windowHeight: resultDiv.scrollHeight,
+                    foreignObjectRendering: true,
+                    removeContainer: true,
+                    imageTimeout: 15000, // 15초 타임아웃
+                    onclone: function(clonedDoc) {
+                        try {
+                            // 렌더링 품질 최적화 스타일 적용
+                            const style = clonedDoc.createElement('style');
+                            style.innerHTML = `
+                                * { 
+                                    -webkit-font-smoothing: antialiased !important;
+                                    -moz-osx-font-smoothing: grayscale !important;
+                                    text-rendering: optimizeLegibility !important;
+                                }
+                                img {
+                                    image-rendering: -webkit-optimize-contrast !important;
+                                    image-rendering: crisp-edges !important;
+                                }
+                            `;
+                            clonedDoc.head.appendChild(style);
+                        } catch (e) {
+                            console.warn('스타일 적용 실패:', e);
+                        }
+                    }
+                });
+                
+                console.log('=== 캡쳐 완료 ===', '크기:', canvas.width, 'x', canvas.height);
+
+                if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                    throw new Error('유효하지 않은 캔버스가 생성되었습니다');
+                }
+
+                // JPG 변환 및 다운로드
+                console.log('=== JPG 변환 시작 ===');
+                
+                // 브라우저별 호환성을 위한 다중 시도 방식
+                let jpegBlob;
+                
+                try {
+                    // 방법 1: canvas.toBlob 사용 (더 안전함)
+                    jpegBlob = await new Promise((resolve, reject) => {
+                        canvas.toBlob(resolve, 'image/jpeg', 0.95);
+                        setTimeout(() => reject(new Error('Blob 생성 타임아웃')), 10000);
+                    });
+                } catch (e) {
+                    console.warn('toBlob 실패, DataURL 방식 사용:', e);
+                    
+                    // 방법 2: DataURL 사용
+                    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+                    const byteCharacters = atob(jpegDataUrl.split(',')[1]);
+                    const byteNumbers = new Array(byteCharacters.length);
+                    for (let i = 0; i < byteCharacters.length; i++) {
+                        byteNumbers[i] = byteCharacters.charCodeAt(i);
+                    }
+                    jpegBlob = new Blob([new Uint8Array(byteNumbers)], { type: 'image/jpeg' });
+                }
+
+                if (!jpegBlob || jpegBlob.size === 0) {
+                    throw new Error('JPG 파일 생성에 실패했습니다');
+                }
+                
+                console.log('JPEG Blob 생성 완료:', jpegBlob.size, 'bytes');
                 downloadImageFile(jpegBlob, 'jpg');
                 
-            } catch (error) {
-                console.error('JPG 변환 실패:', error);
-                alert('이미지 변환에 실패했습니다. 다시 시도해주세요.');
+            } finally {
+                // 로딩 표시 제거
+                if (loadingToast.parentNode) {
+                    loadingToast.parentNode.removeChild(loadingToast);
+                }
             }
+            
         } catch (error) {
             console.error('캡쳐 오류:', error);
-            downloadImageFile(null);
+            
+            // 사용자 친화적인 에러 메시지
+            let errorMsg = '캡쳐 중 오류가 발생했습니다.';
+            if (error.message.includes('memory') || error.message.includes('Memory')) {
+                errorMsg = '메모리 부족으로 캡쳐에 실패했습니다. 브라우저를 새로고침하고 다시 시도해주세요.';
+            } else if (error.message.includes('timeout') || error.message.includes('Timeout')) {
+                errorMsg = '캡쳐 시간이 초과되었습니다. 다시 시도해주세요.';
+            }
+            
+            alert(errorMsg);
         }
     };
     
