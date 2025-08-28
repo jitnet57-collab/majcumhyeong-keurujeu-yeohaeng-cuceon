@@ -47,7 +47,7 @@ router.post('/recommend', async (req, res) => {
                 recommendation: recommendation
             };
 
-            await storage.saveCruiseRecommendation(recommendationData);
+            const savedRecommendation = await storage.saveCruiseRecommendation(recommendationData);
             console.log('데이터베이스 저장 완료:', sessionId);
         } catch (dbError) {
             console.error('데이터베이스 저장 실패:', dbError);
@@ -69,7 +69,8 @@ router.post('/recommend', async (req, res) => {
         res.json({
             success: true,
             data: recommendation,
-            sessionId: sessionId
+            sessionId: sessionId,
+            recommendationId: savedRecommendation ? savedRecommendation.id : null
         });
 
     } catch (error) {
@@ -125,6 +126,35 @@ router.post('/download-word', async (req, res) => {
         res.status(500).json({
             success: false,
             error: 'Word 파일 생성에 실패했습니다.'
+        });
+    }
+});
+
+// 크루즈 링크 업데이트 엔드포인트
+router.post('/update-cruise-link', async (req, res) => {
+    try {
+        const { recommendationId, cruiseLink } = req.body;
+        
+        if (!recommendationId || !cruiseLink) {
+            return res.status(400).json({
+                success: false,
+                error: '추천 ID와 크루즈 링크가 필요합니다.'
+            });
+        }
+
+        await storage.updateCruiseLink(recommendationId, cruiseLink);
+        console.log('크루즈 링크 업데이트 완료:', recommendationId, cruiseLink);
+
+        res.json({
+            success: true,
+            message: '크루즈 링크가 업데이트되었습니다.'
+        });
+
+    } catch (error) {
+        console.error('크루즈 링크 업데이트 오류:', error);
+        res.status(500).json({
+            success: false,
+            error: '크루즈 링크 업데이트에 실패했습니다.'
         });
     }
 });

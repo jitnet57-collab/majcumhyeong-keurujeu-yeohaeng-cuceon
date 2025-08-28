@@ -49,6 +49,7 @@ const cruiseRecommendations = pgTable('cruise_recommendations', {
   budget: text('budget').notNull(),
   additional: text('additional'),
   recommendation: jsonb('recommendation').notNull(),
+  cruiseLink: text('cruise_link'), // CRUISEDIRECT 검색 링크
   createdAt: timestamp('created_at').defaultNow(),
 });
 

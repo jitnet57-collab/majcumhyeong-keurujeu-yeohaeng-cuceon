@@ -53,6 +53,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const result = await response.json();
 
             if (result.success) {
+                // 추천 ID를 전역 변수에 저장 (링크 업데이트 시 사용)
+                window.lastRecommendationId = result.recommendationId;
                 displayRecommendation(result.data);
             } else {
                 showError(result.error || '추천을 생성하는데 실패했습니다.');
@@ -276,7 +278,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             // CRUISEDIRECT 링크를 추천된 크루즈 정보로 업데이트
-            updateCruiseDirectLink(data);
+            const cruiseLink = updateCruiseDirectLink(data);
+            
+            // 생성된 링크를 데이터베이스에 저장
+            if (cruiseLink && window.lastRecommendationId) {
+                updateCruiseLinkInDatabase(window.lastRecommendationId, cruiseLink);
+            }
         }, 100);
         
         // 결과 영역으로 스크롤
@@ -482,7 +489,39 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
             
             console.log('CRUISEDIRECT 검색 링크 업데이트:', searchUrl);
+            
+            // 생성된 링크를 전역 변수에 저장 (나중에 데이터베이스 저장 시 사용)
+            window.currentCruiseLink = searchUrl;
+            
+            return searchUrl;
         }
+        
+        return null;
+    }
+
+    // 데이터베이스에 크루즈 링크 업데이트 함수
+    function updateCruiseLinkInDatabase(recommendationId, cruiseLink) {
+        fetch('/api/update-cruise-link', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                recommendationId: recommendationId,
+                cruiseLink: cruiseLink
+            })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                console.log('크루즈 링크 데이터베이스 저장 완료');
+            } else {
+                console.error('크루즈 링크 저장 실패:', result.error);
+            }
+        })
+        .catch(error => {
+            console.error('크루즈 링크 저장 오류:', error);
+        });
     }
 
     window.downloadWordFile = async function() {
@@ -703,6 +742,23 @@ document.addEventListener('DOMContentLoaded', function() {
                     <h5 class="text-success mb-3"><i class="bi bi-star"></i> 추천 결과</h5>
                     <div id="historyRecommendationContent">
             `;
+            
+            // 크루즈 링크가 있으면 상단에 표시
+            if (record.cruise_link) {
+                html += `
+                    <div class="cruise-link-section mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                        <h6 class="mb-3 text-center">
+                            <i class="bi bi-bookmark-star text-warning me-2"></i>크루즈 예약
+                        </h6>
+                        <div class="text-center">
+                            <a href="${record.cruise_link}" target="_blank" class="btn btn-outline-success btn-lg py-3 px-4 border-2">
+                                <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT에서 검색하기
+                                <br><small class="opacity-75">추천 크루즈 바로 검색</small>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
             
             // 추천 결과를 기존 displayRecommendation 함수와 동일한 방식으로 표시
             html += generateRecommendationHTML(record.recommendation);

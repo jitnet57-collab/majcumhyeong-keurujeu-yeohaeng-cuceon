@@ -96,6 +96,20 @@ class DatabaseStorage {
       return [];
     }
   }
+
+  async updateCruiseLink(recommendationId, cruiseLink) {
+    try {
+      const [updatedRecommendation] = await db
+        .update(cruiseRecommendations)
+        .set({ cruiseLink: cruiseLink })
+        .where(eq(cruiseRecommendations.id, recommendationId))
+        .returning();
+      return updatedRecommendation;
+    } catch (error) {
+      console.error("Error updating cruise link:", error);
+      throw error;
+    }
+  }
 }
 
 const storage = new DatabaseStorage();
