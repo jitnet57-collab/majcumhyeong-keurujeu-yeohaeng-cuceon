@@ -129,23 +129,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         </a>
                     </div>
                 </div>
-                <div class="row g-2">
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="captureAndShare()">
-                            <i class="bi bi-camera me-1"></i>화면 캡쳐
-                        </button>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-info btn-sm w-100" onclick="shareContent()">
-                            <i class="bi bi-share me-1"></i>공유하기
-                        </button>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-warning btn-sm w-100" onclick="downloadWordFile()">
-                            <i class="bi bi-file-earmark-word me-1"></i>Word 다운로드
-                        </button>
-                    </div>
-                </div>
             </div>
         `;
         
