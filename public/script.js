@@ -493,12 +493,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 scrollHeight: resultDiv.scrollHeight
             });
 
+            console.log('=== 고해상도 캡쳐 시작 ===');
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 5, // 최대 해상도 (5배)
+                scale: 6, // 최대 해상도 (6배) - 초고해상도
                 useCORS: true,
                 allowTaint: false,
-                logging: false,
+                logging: true, // 디버깅용 로그 활성화
                 width: resultDiv.scrollWidth,
                 height: resultDiv.scrollHeight,
                 scrollX: 0,
@@ -508,19 +509,39 @@ document.addEventListener('DOMContentLoaded', function() {
                 foreignObjectRendering: true,
                 removeContainer: true,
                 imageTimeout: 0,
+                ignoreElements: function(element) {
+                    // 불필요한 요소 제외
+                    return element.classList.contains('no-capture');
+                },
                 onclone: function(clonedDoc) {
-                    // 클론된 문서의 폰트 렌더링 개선
+                    // 클론된 문서의 렌더링 품질 극대화
                     const style = clonedDoc.createElement('style');
                     style.innerHTML = `
                         * { 
                             -webkit-font-smoothing: antialiased !important;
                             -moz-osx-font-smoothing: grayscale !important;
                             text-rendering: optimizeLegibility !important;
+                            image-rendering: -webkit-optimize-contrast !important;
+                            image-rendering: crisp-edges !important;
+                            font-optical-sizing: auto !important;
+                            text-shadow: none !important;
+                        }
+                        body {
+                            transform: scale(1) !important;
+                            zoom: 1 !important;
                         }
                     `;
                     clonedDoc.head.appendChild(style);
+                    
+                    // 모든 이미지 최적화
+                    const images = clonedDoc.querySelectorAll('img');
+                    images.forEach(img => {
+                        img.style.imageRendering = 'crisp-edges';
+                        img.style.imageRendering = '-webkit-optimize-contrast';
+                    });
                 }
             });
+            console.log('=== 캡쳐 완료 ===');
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
 
@@ -763,12 +784,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            console.log('=== 고해상도 캡쳐 시작 ===');
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 5, // 최대 해상도 (5배)
+                scale: 6, // 최대 해상도 (6배) - 초고해상도
                 useCORS: true,
                 allowTaint: false,
-                logging: false,
+                logging: true, // 디버깅용 로그 활성화
                 width: resultDiv.scrollWidth,
                 height: resultDiv.scrollHeight,
                 scrollX: 0,
@@ -778,19 +800,39 @@ document.addEventListener('DOMContentLoaded', function() {
                 foreignObjectRendering: true,
                 removeContainer: true,
                 imageTimeout: 0,
+                ignoreElements: function(element) {
+                    // 불필요한 요소 제외
+                    return element.classList.contains('no-capture');
+                },
                 onclone: function(clonedDoc) {
-                    // 클론된 문서의 폰트 렌더링 개선
+                    // 클론된 문서의 렌더링 품질 극대화
                     const style = clonedDoc.createElement('style');
                     style.innerHTML = `
                         * { 
                             -webkit-font-smoothing: antialiased !important;
                             -moz-osx-font-smoothing: grayscale !important;
                             text-rendering: optimizeLegibility !important;
+                            image-rendering: -webkit-optimize-contrast !important;
+                            image-rendering: crisp-edges !important;
+                            font-optical-sizing: auto !important;
+                            text-shadow: none !important;
+                        }
+                        body {
+                            transform: scale(1) !important;
+                            zoom: 1 !important;
                         }
                     `;
                     clonedDoc.head.appendChild(style);
+                    
+                    // 모든 이미지 최적화
+                    const images = clonedDoc.querySelectorAll('img');
+                    images.forEach(img => {
+                        img.style.imageRendering = 'crisp-edges';
+                        img.style.imageRendering = '-webkit-optimize-contrast';
+                    });
                 }
             });
+            console.log('=== 캡쳐 완료 ===');
             
             console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
 
