@@ -637,6 +637,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 await saveHistoryChanges();
             });
         }
+
+        // 기록 모달 캡쳐/공유 버튼들
+        const captureBtn = document.getElementById('captureHistoryBtn');
+        const shareBtn = document.getElementById('shareHistoryBtn');
+        const downloadBtn = document.getElementById('downloadHistoryWordBtn');
+        
+        if (captureBtn) {
+            captureBtn.addEventListener('click', function() {
+                captureHistoryModal();
+            });
+        }
+        
+        if (shareBtn) {
+            shareBtn.addEventListener('click', function() {
+                shareHistoryContent();
+            });
+        }
+        
+        if (downloadBtn) {
+            downloadBtn.addEventListener('click', function() {
+                downloadHistoryWordFile();
+            });
+        }
     }, 100);
 
     // 수정 모달 열기
@@ -735,6 +758,95 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (error) {
             console.error('삭제 오류:', error);
             alert('삭제 중 오류가 발생했습니다.');
+        }
+    }
+
+    // 기록 모달 캡쳐 기능
+    async function captureHistoryModal() {
+        try {
+            const modalElement = document.getElementById('historyDetailModal');
+            if (navigator.share && 'canShare' in navigator) {
+                const canvas = await html2canvas(modalElement);
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'cruise-history-detail.png', { type: 'image/png' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: '크루즈 추천 기록',
+                            text: '저장된 크루즈 추천 기록입니다.',
+                            files: [file]
+                        });
+                    } else {
+                        // 파일 공유를 지원하지 않으면 다운로드
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'cruise-history-detail.png';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                    }
+                });
+            } else {
+                alert('화면 캡쳐 기능을 지원하지 않는 브라우저입니다.');
+            }
+        } catch (error) {
+            console.error('캡쳐 오류:', error);
+            alert('캡쳐 중 오류가 발생했습니다.');
+        }
+    }
+
+    // 기록 모달 공유 기능
+    function shareHistoryContent() {
+        const historyContent = document.getElementById('historyDetailContent');
+        const text = historyContent ? historyContent.innerText : '';
+        
+        if (navigator.share) {
+            navigator.share({
+                title: '크루즈 추천 기록',
+                text: text
+            }).catch(err => console.log('공유 취소됨', err));
+        } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('추천 기록이 클립보드에 복사되었습니다.');
+            }).catch(() => {
+                alert('클립보드 복사에 실패했습니다.');
+            });
+        } else {
+            alert('공유 기능을 지원하지 않는 브라우저입니다.');
+        }
+    }
+
+    // 기록 모달 워드 다운로드 기능
+    async function downloadHistoryWordFile() {
+        try {
+            const historyContent = document.getElementById('historyDetailContent');
+            const content = historyContent ? historyContent.innerHTML : '';
+            
+            const response = await fetch('/api/download-word', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    content: content
+                })
+            });
+            
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'cruise-history-detail.docx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            } else {
+                throw new Error('다운로드 실패');
+            }
+        } catch (error) {
+            console.error('Word 파일 다운로드 오류:', error);
+            alert('Word 파일 다운로드 중 오류가 발생했습니다.');
         }
     }
 });

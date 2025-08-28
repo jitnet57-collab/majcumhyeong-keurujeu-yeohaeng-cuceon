@@ -275,13 +275,28 @@
                                             <!-- 상세 내용이 여기에 표시됩니다 -->
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-warning" id="editHistoryBtn">
-                                                <i class="bi bi-pencil"></i> 수정하기
-                                            </button>
-                                            <button type="button" class="btn btn-danger" id="deleteHistoryBtn">
-                                                <i class="bi bi-trash"></i> 삭제하기
-                                            </button>
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                                            <div class="d-flex justify-content-between w-100">
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="captureHistoryBtn">
+                                                        <i class="bi bi-camera"></i> 캡쳐
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-info btn-sm" id="shareHistoryBtn">
+                                                        <i class="bi bi-share"></i> 공유
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-warning btn-sm" id="downloadHistoryWordBtn">
+                                                        <i class="bi bi-file-earmark-word"></i> Word
+                                                    </button>
+                                                </div>
+                                                <div class="btn-group" role="group">
+                                                    <button type="button" class="btn btn-warning" id="editHistoryBtn">
+                                                        <i class="bi bi-pencil"></i> 수정하기
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger" id="deleteHistoryBtn">
+                                                        <i class="bi bi-trash"></i> 삭제하기
+                                                    </button>
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
