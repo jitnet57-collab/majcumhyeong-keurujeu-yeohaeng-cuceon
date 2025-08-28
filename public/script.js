@@ -116,15 +116,15 @@ document.addEventListener('DOMContentLoaded', function() {
     function displayRecommendation(data) {
         let html = '';
         
-        // 여행사 링크 및 액션 버튼 섹션
+        // 여행사 링크 섹션
         html += `
             <div class="travel-partners mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
                 <h5 class="mb-4 text-center">
-                    <i class="bi bi-bookmark-star text-warning me-2"></i>크루즈 예약 및 다운로드
+                    <i class="bi bi-bookmark-star text-warning me-2"></i>크루즈 예약
                 </h5>
-                <div class="row g-3 mb-3">
+                <div class="row g-3">
                     <div class="col-md-6">
-                        <a href="https://affiliate.klook.com/redirect?aid=94869&aff_adid=1110740&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2Fsearch%2Fresult%2F%3Fquery%3D%25EB%25A1%259C%25EC%2596%2584%25EC%25BA%2585%25EB%25A6%25AC%25EB%25B9%2584%25EC%2595%2588%2520%25ED%2581%25AC%25EB%25A3%25A8%25EC%25A6%2588%26needQueryIdentification%3Dtrue%26spm%3DSearchResult.SearchSuggest_LIST%26clickId%3Dae25dcd6d9" 
+                        <a href="https://affiliate.klook.com/redirect?aid=94869&aff_adid=1110740&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2Fsearch%2Fresult%2F%3Fquery%3D%25EB%25A1%259C%25EC%2596%2584%25EC%25BA%2585%25EB%25A6%25AC%25EB%25B9%2584%25EC%2595%2588%2520%25ED%2581%25AC%25EB%25A3%25A8%25EC%25A6%2598%26needQueryIdentification%3Dtrue%26spm%3DSearchResult.SearchSuggest_LIST%26clickId%3Dae25dcd6d9" 
                            target="_blank" class="btn btn-outline-primary btn-lg w-100 py-3 border-2">
                             <i class="bi bi-airplane-fill me-2"></i>클룩에서 예약하기
                             <br><small class="opacity-75">글로벌 액티비티 전문</small>
@@ -136,23 +136,6 @@ document.addEventListener('DOMContentLoaded', function() {
                             <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT
                             <br><small class="opacity-75">글로벌 크루즈 전문</small>
                         </a>
-                    </div>
-                </div>
-                <div class="row g-2">
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="captureScreen()">
-                            <i class="bi bi-camera me-1"></i>화면 캡쳐
-                        </button>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-info btn-sm w-100" onclick="shareContent()">
-                            <i class="bi bi-share me-1"></i>공유하기
-                        </button>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-outline-warning btn-sm w-100" onclick="downloadWordFile()">
-                            <i class="bi bi-file-earmark-word me-1"></i>Word 다운로드
-                        </button>
                     </div>
                 </div>
             </div>
@@ -236,16 +219,39 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         }
 
+        // 액션 버튼 섹션을 하단에 추가
+        html += `
+            <div class="action-buttons mt-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <h5 class="mb-4 text-center">
+                    <i class="bi bi-download text-primary me-2"></i>다운로드 및 공유
+                </h5>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="captureScreen()">
+                            <i class="bi bi-camera me-1"></i>화면 캡쳐
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-info btn-sm w-100" onclick="shareContent()">
+                            <i class="bi bi-share me-1"></i>공유하기
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-warning btn-sm w-100" onclick="downloadWordFile()">
+                            <i class="bi bi-file-earmark-word me-1"></i>Word 다운로드
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+
         resultContent.innerHTML = DOMPurify.sanitize(html);
         resultDiv.style.display = 'block';
         
         // 결과 영역으로 스크롤
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
         
-        // 결과 표시 후 자동으로 캡쳐 실행 (2초 후)
-        setTimeout(() => {
-            captureAndShare();
-        }, 2000);
+        // 자동 캡쳐 비활성화 - 사용자가 수동으로 버튼을 눌러야 함
     }
 
     function showError(message) {
