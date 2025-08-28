@@ -161,6 +161,18 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <strong><i class="bi bi-ship me-1"></i>선박명:</strong> 
                                 <span class="highlight ms-2">${data.cruiseInfo.ship || 'N/A'}</span>
                             </div>
+                            ${data.cruiseInfo.departureDate ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-date me-1"></i>출발일:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.departureDate}</span>
+                            </div>
+                            ` : ''}
+                            ${data.cruiseInfo.returnDate ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-check me-1"></i>귀국일:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.returnDate}</span>
+                            </div>
+                            ` : ''}
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
@@ -171,6 +183,12 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <strong><i class="bi bi-currency-dollar me-1"></i>예상 비용:</strong> 
                                 <span class="highlight ms-2">${data.cruiseInfo.cost || 'N/A'}</span>
                             </div>
+                            ${data.cruiseInfo.bookingTips ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-info-circle me-1"></i>예약 팁:</strong> 
+                                <span class="text-muted ms-2" style="font-size: 0.9em;">${data.cruiseInfo.bookingTips}</span>
+                            </div>
+                            ` : ''}
                         </div>
                     </div>
                     <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.7);">
@@ -191,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function() {
             data.itinerary.forEach((day, index) => {
                 html += `
                     <div class="itinerary-day">
-                        <h5>${day.day || `${index + 1}일차`}</h5>
+                        <h5>${day.day || `${index + 1}일차`}${day.date ? ` (${day.date})` : ''}</h5>
                         <p><strong>위치:</strong> ${day.location || 'N/A'}</p>
                         <p><strong>활동:</strong> ${day.activities || 'N/A'}</p>
                         ${day.highlights ? `<p><strong>하이라이트:</strong> ${day.highlights}</p>` : ''}
@@ -202,12 +220,62 @@ document.addEventListener('DOMContentLoaded', function() {
             html += '</div>';
         }
 
+        // 예약 정보
+        if (data.bookingInfo) {
+            html += `
+                <div class="booking-info mb-4 p-4 rounded-4" style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); border-left: 5px solid #ffc107;">
+                    <h4 class="text-warning mb-3">
+                        <i class="bi bi-calendar-check-fill me-2"></i>예약 안내
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            ${data.bookingInfo.bestBookingTime ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-clock me-1"></i>최적 예약 시기:</strong> 
+                                <span class="ms-2">${data.bookingInfo.bestBookingTime}</span>
+                            </div>
+                            ` : ''}
+                            ${data.bookingInfo.earlyBirdDiscount ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-percent me-1"></i>조기 예약 할인:</strong> 
+                                <span class="ms-2">${data.bookingInfo.earlyBirdDiscount}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                        <div class="col-md-6">
+                            ${data.bookingInfo.lastMinuteDeals ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-lightning me-1"></i>막판 특가:</strong> 
+                                <span class="ms-2">${data.bookingInfo.lastMinuteDeals}</span>
+                            </div>
+                            ` : ''}
+                            ${data.bookingInfo.cruiseDirectBenefits ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-star-fill me-1"></i>CruiseDirect 혜택:</strong> 
+                                <span class="ms-2">${data.bookingInfo.cruiseDirectBenefits}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    ${data.bookingInfo.directBookingUrl ? `
+                    <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.8);">
+                        <h6><i class="bi bi-link-45deg text-primary me-1"></i>바로 예약하기</h6>
+                        <p class="mb-2">${data.bookingInfo.directBookingUrl}</p>
+                        <a href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" target="_blank" class="btn btn-warning btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>CruiseDirect에서 바로 검색
+                        </a>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
         // 추가 정보
         if (data.additionalInfo) {
             html += `
-                <div class="mt-4 p-3 bg-light rounded">
-                    <h6><i class="bi bi-info-circle"></i> 추가 정보</h6>
-                    <p>${data.additionalInfo}</p>
+                <div class="mt-4 p-4 rounded-4" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <h6><i class="bi bi-info-circle-fill text-info me-2"></i>추가 팁 및 유의사항</h6>
+                    <div class="mt-3" style="white-space: pre-line; line-height: 1.6;">${data.additionalInfo}</div>
                 </div>
             `;
         }
@@ -635,37 +703,45 @@ document.addEventListener('DOMContentLoaded', function() {
         try {
             console.log('Word 다운로드 시작');
             
-            // resultContent가 존재하고 내용이 있는지 확인
-            if (!resultContent || !resultContent.innerHTML.trim()) {
+            // resultDiv가 존재하고 표시되고 있는지 확인
+            if (!resultDiv || resultDiv.style.display === 'none') {
                 console.error('다운로드할 추천 결과가 없습니다.');
-                
-                // 대신 텍스트 파일로 다운로드
-                const textContent = '크루즈 추천 결과가 없습니다. 먼저 추천을 받아주세요.';
-                const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                console.log('대체 텍스트 파일 다운로드 완료');
                 return;
             }
 
-            // HTML 내용에서 텍스트만 추출
-            const textContent = resultContent.innerText || resultContent.textContent || '';
-            console.log('추출된 텍스트 길이:', textContent.length);
-            console.log('텍스트 미리보기:', textContent.substring(0, 200) + '...');
+            console.log('화면 캡쳐 후 Word 파일 생성 시작');
             
-            if (!textContent.trim()) {
-                console.error('텍스트 내용이 비어있습니다');
+            // 화면 캡쳐 시작
+            if (typeof html2canvas === 'undefined') {
+                console.error('html2canvas 라이브러리가 로드되지 않았습니다.');
+                // 라이브러리가 없으면 텍스트 버전으로 대체
+                downloadTextAsWord();
                 return;
             }
 
-            // 간단한 HTML 구조 생성
-            const simpleHtmlContent = `
+            const canvas = await html2canvas(resultDiv, {
+                backgroundColor: '#ffffff',
+                scale: 1,
+                useCORS: true,
+                allowTaint: false,
+                logging: false,
+                width: resultDiv.scrollWidth,
+                height: resultDiv.scrollHeight
+            });
+            
+            console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
+
+            if (canvas.width === 0 || canvas.height === 0) {
+                console.error('캡쳐된 캔버스 크기가 0입니다');
+                downloadTextAsWord();
+                return;
+            }
+
+            // 캔버스를 base64 이미지로 변환
+            const imageDataUrl = canvas.toDataURL('image/png');
+            
+            // 이미지가 포함된 HTML 생성
+            const htmlWithImage = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -674,21 +750,31 @@ document.addEventListener('DOMContentLoaded', function() {
     <style>
         body { 
             font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; 
-            line-height: 1.6; 
             margin: 20px;
-            font-size: 14px;
+            text-align: center;
         }
-        h1, h2, h3, h4, h5 { color: #2c3e50; margin-top: 20px; }
-        p { margin: 10px 0; }
-        .content { white-space: pre-line; }
+        .screenshot { 
+            max-width: 100%; 
+            height: auto; 
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2c3e50; margin-bottom: 20px; }
+        .timestamp { 
+            color: #666; 
+            font-size: 12px; 
+            margin-top: 10px; 
+        }
     </style>
 </head>
 <body>
-    <h1>맞춤형 크루즈 여행 추천</h1>
-    <div class="content">${textContent}</div>
+    <h1>크루즈 여행 추천</h1>
+    <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
+    <img src="${imageDataUrl}" alt="크루즈 추천 결과" class="screenshot" />
 </body>
 </html>`;
-            
+
             try {
                 const response = await fetch('/api/download-word', {
                     method: 'POST',
@@ -696,7 +782,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        content: simpleHtmlContent
+                        content: htmlWithImage
                     })
                 });
                 
@@ -729,25 +815,56 @@ document.addEventListener('DOMContentLoaded', function() {
             
         } catch (error) {
             console.error('Word 파일 다운로드 오류:', error);
-            
-            // Word 다운로드 실패시 텍스트 파일로 대체
-            try {
-                const textContent = resultContent ? (resultContent.innerText || resultContent.textContent || '') : '';
-                const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+            downloadTextAsWord();
+        }
+    };
+
+    // 텍스트 버전 Word 다운로드 (대체 함수)
+    function downloadTextAsWord() {
+        try {
+            const textContent = resultContent ? (resultContent.innerText || resultContent.textContent || '') : '';
+            const simpleHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>크루즈 여행 추천</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; line-height: 1.6; margin: 20px; }
+        h1 { color: #2c3e50; }
+        .content { white-space: pre-line; }
+    </style>
+</head>
+<body>
+    <h1>크루즈 여행 추천</h1>
+    <div class="content">${textContent}</div>
+</body>
+</html>`;
+
+            fetch('/api/download-word', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: simpleHtml })
+            })
+            .then(response => response.blob())
+            .then(blob => {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
+                a.download = `cruise-recommendation-text-${new Date().getTime()}.docx`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                console.log('대체 텍스트 파일 다운로드 완료');
-            } catch (fallbackError) {
-                console.error('대체 다운로드도 실패:', fallbackError);
-            }
+                console.log('텍스트 Word 파일 다운로드 완료');
+            })
+            .catch(error => {
+                console.error('텍스트 Word 다운로드 실패:', error);
+            });
+        } catch (error) {
+            console.error('대체 다운로드 오류:', error);
         }
-    };
+    }
     
     // 폼 초기화 기능
     window.resetForm = function() {
