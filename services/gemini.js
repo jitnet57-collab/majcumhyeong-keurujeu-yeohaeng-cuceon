@@ -41,6 +41,7 @@ async function generateCruiseRecommendation(userInput) {
             "activities": "주요 활동 및 볼거리",
             "highlights": "하이라이트"
         }
+        // **최대 2개 일정만 포함하여 간결하게 작성**
     ],
     "bookingInfo": {
         "bestBookingTime": "최적 예약 시기",
@@ -58,7 +59,8 @@ async function generateCruiseRecommendation(userInput) {
 3. 각 일차별로 구체적인 날짜 포함
 4. 예산에 맞는 현실적인 가격대 제시
 5. CruiseDirect를 통한 직접 예약 안내 포함
-6. 한국어로 작성
+6. **일정(itinerary)은 최대 2개의 주요 일정만 간결하게 작성**
+7. 한국어로 작성
 
 실제 크루즈 스케줄을 고려하여 현실적이고 예약 가능한 일정을 제안해주세요.
 `;
