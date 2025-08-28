@@ -30,6 +30,7 @@ router.post('/recommend', async (req, res) => {
         // 데이터베이스에 저장
         const sessionId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
         const userIp = req.ip || req.connection.remoteAddress || 'unknown';
+        let savedRecommendation = null;
         
         try {
             const recommendationData = {
@@ -47,7 +48,7 @@ router.post('/recommend', async (req, res) => {
                 recommendation: recommendation
             };
 
-            const savedRecommendation = await storage.saveCruiseRecommendation(recommendationData);
+            savedRecommendation = await storage.saveCruiseRecommendation(recommendationData);
             console.log('데이터베이스 저장 완료:', sessionId);
         } catch (dbError) {
             console.error('데이터베이스 저장 실패:', dbError);
