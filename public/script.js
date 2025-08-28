@@ -347,8 +347,21 @@ document.addEventListener('DOMContentLoaded', function() {
     const historyLoadingSpinner = document.getElementById('historyLoadingSpinner');
     const historyList = document.getElementById('historyList');
     const emptyHistoryMessage = document.getElementById('emptyHistoryMessage');
-    const historyDetailModal = new bootstrap.Modal(document.getElementById('historyDetailModal'));
-    const editHistoryModal = new bootstrap.Modal(document.getElementById('editHistoryModal'));
+    
+    // 모달 초기화 (DOM이 완전히 로드된 후)
+    let historyDetailModal, editHistoryModal;
+    
+    setTimeout(() => {
+        const historyDetailModalEl = document.getElementById('historyDetailModal');
+        const editHistoryModalEl = document.getElementById('editHistoryModal');
+        
+        if (historyDetailModalEl && typeof bootstrap !== 'undefined') {
+            historyDetailModal = new bootstrap.Modal(historyDetailModalEl);
+        }
+        if (editHistoryModalEl && typeof bootstrap !== 'undefined') {
+            editHistoryModal = new bootstrap.Modal(editHistoryModalEl);
+        }
+    }, 100);
     
     // 기록 탭 클릭 시 기록 로드
     historyTab.addEventListener('click', function() {
@@ -416,7 +429,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <div><strong>예산:</strong> ${record.budget}</div>
                             </div>
                             <div class="d-grid gap-2">
-                                <button class="btn btn-outline-primary btn-sm" onclick="viewHistoryDetail(${record.id})">
+                                <button class="btn btn-outline-primary btn-sm" onclick="window.viewHistoryDetail(${record.id})">
                                     <i class="bi bi-eye"></i> 상세보기
                                 </button>
                             </div>
@@ -439,7 +452,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.success) {
                 displayHistoryDetail(result.data);
                 currentEditingId = id;
-                historyDetailModal.show();
+                if (historyDetailModal) {
+                    historyDetailModal.show();
+                } else {
+                    console.error('Modal not initialized');
+                }
             }
         } catch (error) {
             console.error('기록 상세 조회 오류:', error);
@@ -593,19 +610,34 @@ document.addEventListener('DOMContentLoaded', function() {
         return html;
     }
 
-    // 수정 버튼 클릭
-    document.getElementById('editHistoryBtn').addEventListener('click', function() {
-        if (currentEditingId) {
-            openEditModal(currentEditingId);
+    // 모달 버튼 이벤트 등록 (DOM 로드 후)
+    setTimeout(() => {
+        const editBtn = document.getElementById('editHistoryBtn');
+        const deleteBtn = document.getElementById('deleteHistoryBtn');
+        const saveBtn = document.getElementById('saveHistoryBtn');
+        
+        if (editBtn) {
+            editBtn.addEventListener('click', function() {
+                if (currentEditingId) {
+                    openEditModal(currentEditingId);
+                }
+            });
         }
-    });
-
-    // 삭제 버튼 클릭
-    document.getElementById('deleteHistoryBtn').addEventListener('click', function() {
-        if (currentEditingId && confirm('정말로 이 기록을 삭제하시겠습니까?')) {
-            deleteHistory(currentEditingId);
+        
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', function() {
+                if (currentEditingId && confirm('정말로 이 기록을 삭제하시겠습니까?')) {
+                    deleteHistory(currentEditingId);
+                }
+            });
         }
-    });
+        
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async function() {
+                await saveHistoryChanges();
+            });
+        }
+    }, 100);
 
     // 수정 모달 열기
     async function openEditModal(id) {
@@ -615,8 +647,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (result.success) {
                 populateEditForm(result.data);
-                historyDetailModal.hide();
-                editHistoryModal.show();
+                if (historyDetailModal) historyDetailModal.hide();
+                if (editHistoryModal) editHistoryModal.show();
             }
         } catch (error) {
             console.error('수정 모달 열기 오류:', error);
@@ -636,8 +668,8 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('editAdditional').value = record.additional || '';
     }
 
-    // 수정 완료 버튼 클릭
-    document.getElementById('saveHistoryBtn').addEventListener('click', async function() {
+    // 수정 완료 처리 함수
+    async function saveHistoryChanges() {
         if (!currentEditingId) return;
 
         const formData = new FormData(document.getElementById('editHistoryForm'));
@@ -671,7 +703,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (result.success) {
                 alert('추천이 성공적으로 수정되었습니다!');
-                editHistoryModal.hide();
+                if (editHistoryModal) editHistoryModal.hide();
                 loadHistory(); // 목록 새로고침
                 currentEditingId = null;
             } else {
@@ -681,7 +713,7 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('수정 오류:', error);
             alert('수정 중 오류가 발생했습니다.');
         }
-    });
+    }
 
     // 기록 삭제
     async function deleteHistory(id) {
@@ -694,7 +726,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (result.success) {
                 alert('기록이 성공적으로 삭제되었습니다.');
-                historyDetailModal.hide();
+                if (historyDetailModal) historyDetailModal.hide();
                 loadHistory(); // 목록 새로고침
                 currentEditingId = null;
             } else {
