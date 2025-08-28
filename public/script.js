@@ -119,7 +119,31 @@ document.addEventListener('DOMContentLoaded', function() {
     function displayRecommendation(data, cruiseLink = null) {
         let html = '';
         
-        // 여행사 링크 섹션
+        // 다중 크루즈 옵션 처리
+        const cruiseOptions = data.cruiseOptions || [data];
+        
+        // 헤더 및 액션 버튼
+        html += `
+            <div class="text-center mb-4">
+                <h3 class="text-primary mb-3">
+                    <i class="bi bi-compass-fill me-2"></i>맞춤 크루즈 추천 결과
+                </h3>
+                <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="captureScreen()">
+                        <i class="bi bi-camera-fill me-1"></i>화면 캡쳐
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="downloadAsWord()">
+                        <i class="bi bi-file-earmark-word-fill me-1"></i>Word 다운로드
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="shareResults()">
+                        <i class="bi bi-share-fill me-1"></i>공유하기
+                    </button>
+                </div>
+                ${cruiseOptions.length > 1 ? `<p class="text-muted"><i class="bi bi-info-circle me-1"></i>${cruiseOptions.length}개의 크루즈 옵션을 찾았습니다</p>` : ''}
+            </div>
+        `;
+        
+        // 여행사 링크 섹션 - 메인 CruiseDirect 링크
         html += `
             <div class="travel-partners mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
                 <h5 class="mb-4 text-center">
@@ -134,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         </a>
                     </div>
                     <div class="col-md-6">
-                        <a id="cruisedirectLink" href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" 
+                        <a id="cruisedirectLink" href="${cruiseLink || 'https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F'}" 
                            target="_blank" class="btn btn-outline-success btn-lg w-100 py-3 border-2">
                             <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT에서 검색
                             <br><small class="opacity-75">추천 크루즈 바로 검색</small>
@@ -143,6 +167,45 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>
         `;
+        
+        // 각 크루즈 옵션 표시
+        cruiseOptions.forEach((option, index) => {
+            if (cruiseOptions.length > 1) {
+                html += `
+                    <div class="cruise-option-header mb-3 mt-5">
+                        <h4 class="text-center text-primary">
+                            <i class="bi bi-star-fill me-2"></i>옵션 ${index + 1}
+                        </h4>
+                    </div>
+                `;
+            }
+            
+            html += displaySingleCruiseOption(option, index);
+        
+        });
+        
+        // Store options for specific searches
+        currentCruiseOptions = cruiseOptions;
+        
+        return html;
+    }
+    
+    // Store cruise options globally for specific searches
+    let currentCruiseOptions = [];
+    
+    function searchSpecificCruise(optionIndex) {
+        if (currentCruiseOptions[optionIndex] && currentCruiseOptions[optionIndex].cruiseInfo) {
+            const cruise = currentCruiseOptions[optionIndex].cruiseInfo;
+            const searchParams = new URLSearchParams({
+                search: `${cruise.line} ${cruise.ship} ${cruise.departureDate || ''}`
+            });
+            const searchUrl = `https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F?${searchParams}`;
+            window.open(searchUrl, '_blank');
+        }
+    }
+    
+    function displaySingleCruiseOption(data, optionIndex) {
+        let html = '';
         
         // 크루즈 기본 정보
         if (data.cruiseInfo) {
@@ -259,11 +322,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     ${data.bookingInfo.directBookingUrl ? `
                     <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.8);">
-                        <h6><i class="bi bi-link-45deg text-primary me-1"></i>바로 예약하기</h6>
+                        <h6><i class="bi bi-link-45deg text-primary me-1"></i>이 크루즈 바로 예약하기</h6>
                         <p class="mb-2">${data.bookingInfo.directBookingUrl}</p>
-                        <a href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" target="_blank" class="btn btn-warning btn-sm">
-                            <i class="bi bi-box-arrow-up-right me-1"></i>CruiseDirect에서 바로 검색
-                        </a>
+                        <button class="btn btn-warning btn-sm" onclick="searchSpecificCruise(${optionIndex})">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>CruiseDirect에서 이 크루즈 검색
+                        </button>
                     </div>
                     ` : ''}
                 </div>
