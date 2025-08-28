@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 2, // 해상도 향상
+                scale: 3, // 고해상도 캡쳐 (3배)
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
@@ -507,7 +507,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 
                 downloadImageFile(blob);
-            }, 'image/jpeg', 0.9); // JPEG로 90% 품질로 압축
+            }, 'image/jpeg', 0.95); // JPEG로 95% 고품질 압축
         } catch (error) {
             console.error('캡쳐 오류:', error);
             downloadImageFile(null);
@@ -721,7 +721,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const canvas = await html2canvas(resultDiv, {
                 backgroundColor: '#ffffff',
-                scale: 2, // 더 선명한 캡쳐
+                scale: 3, // 고해상도 캡쳐 (3배)
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
@@ -738,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             // 캔버스를 압축된 JPEG 이미지로 변환 (더 작은 파일 크기)
-            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8); // 80% 품질로 압축
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9); // 90% 고품질로 압축
             
             console.log('이미지 데이터 크기:', Math.round(imageDataUrl.length / 1024), 'KB');
             
