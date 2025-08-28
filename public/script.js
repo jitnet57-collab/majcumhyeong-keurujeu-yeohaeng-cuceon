@@ -768,6 +768,60 @@ document.addEventListener('DOMContentLoaded', function() {
             // 화면의 HTML 내용을 그대로 추출 (스타일 포함)
             const htmlContent = resultDiv ? resultDiv.innerHTML : '';
             
+            // 현재 폼의 검색 조건 수집
+            const searchConditions = {
+                region: document.getElementById('region')?.value || '',
+                people: document.getElementById('people')?.value || '',
+                gender: document.getElementById('gender')?.value || '',
+                age: document.getElementById('age')?.value || '',
+                style: document.getElementById('style')?.value || '',
+                days: document.getElementById('days')?.value || '',
+                budget: document.getElementById('budget')?.value || '',
+                additional: document.getElementById('additional')?.value || ''
+            };
+            
+            // 검색 조건 HTML 생성
+            const searchConditionsHtml = `
+            <div class="search-conditions">
+                <h2>검색 조건</h2>
+                <div class="condition-grid">
+                    <div class="condition-item">
+                        <div class="condition-label">지역:</div>
+                        <div class="condition-value">${searchConditions.region}</div>
+                    </div>
+                    <div class="condition-item">
+                        <div class="condition-label">인원:</div>
+                        <div class="condition-value">${searchConditions.people}</div>
+                    </div>
+                    <div class="condition-item">
+                        <div class="condition-label">성별:</div>
+                        <div class="condition-value">${searchConditions.gender}</div>
+                    </div>
+                    <div class="condition-item">
+                        <div class="condition-label">나이대:</div>
+                        <div class="condition-value">${searchConditions.age}</div>
+                    </div>
+                    <div class="condition-item">
+                        <div class="condition-label">스타일:</div>
+                        <div class="condition-value">${searchConditions.style}</div>
+                    </div>
+                    <div class="condition-item">
+                        <div class="condition-label">기간:</div>
+                        <div class="condition-value">${searchConditions.days}</div>
+                    </div>
+                    <div class="condition-item">
+                        <div class="condition-label">예산:</div>
+                        <div class="condition-value">${searchConditions.budget}</div>
+                    </div>
+                    ${searchConditions.additional ? `
+                    <div class="condition-item" style="grid-column: 1 / -1;">
+                        <div class="condition-label">추가 요청사항:</div>
+                        <div class="condition-value">${searchConditions.additional}</div>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>`;
+            
             // HTML 형태 그대로 저장하는 완전한 문서 생성
             const completeHtml = `
 <!DOCTYPE html>
@@ -797,6 +851,43 @@ document.addEventListener('DOMContentLoaded', function() {
             margin: 0;
         }
         
+        /* 검색 조건 스타일 */
+        .search-conditions {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .search-conditions h2 {
+            color: #2c3e50;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+        .condition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .condition-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        .condition-label {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .condition-value {
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
         /* 원본 스타일 복사 */
         .cruise-card { background: white; padding: 25px; margin: 20px 0; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .cruise-title { color: #2c3e50; font-size: 28px; margin-bottom: 15px; font-weight: bold; }
@@ -820,6 +911,14 @@ document.addEventListener('DOMContentLoaded', function() {
         h2, h3 { color: #2c3e50; }
         .cruise-banner { text-align: center; margin-bottom: 20px; }
         .cruise-banner img { max-width: 100%; height: auto; border-radius: 10px; }
+        
+        .result-section h2 {
+            color: #2c3e50;
+            font-size: 18px;
+            margin: 30px 0 15px 0;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
     </style>
 </head>
 <body>
@@ -828,8 +927,13 @@ document.addEventListener('DOMContentLoaded', function() {
         <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
     </div>
     
-    <div class="result-content">
-        ${htmlContent}
+    ${searchConditionsHtml}
+    
+    <div class="result-section">
+        <h2>추천 결과</h2>
+        <div class="result-content">
+            ${htmlContent}
+        </div>
     </div>
 </body>
 </html>`;
