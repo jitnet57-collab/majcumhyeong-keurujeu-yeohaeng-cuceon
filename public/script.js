@@ -55,7 +55,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.success) {
                 // 추천 ID를 전역 변수에 저장 (링크 업데이트 시 사용)
                 window.lastRecommendationId = result.recommendationId;
-                displayRecommendation(result.data);
+                window.lastCruiseLink = result.cruiseLink;
+                displayRecommendation(result.data, result.cruiseLink);
             } else {
                 showError(result.error || '추천을 생성하는데 실패했습니다.');
             }
@@ -115,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function() {
         loadingSpinner.style.display = 'none';
     }
 
-    function displayRecommendation(data) {
+    function displayRecommendation(data, cruiseLink = null) {
         let html = '';
         
         // 여행사 링크 섹션
@@ -211,6 +212,28 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
         }
 
+        // 크루즈 링크 정보 표시
+        html += `
+            <div id="cruiseLinkInfo" class="cruise-link-info mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-left: 5px solid #28a745; display: none;">
+                <h5 class="text-success mb-3">
+                    <i class="bi bi-link-45deg me-2"></i>맞춤 크루즈 검색 링크
+                </h5>
+                <p class="mb-2">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>추천된 크루즈 정보를 바탕으로 생성된 검색 링크입니다</strong>
+                </p>
+                <div class="input-group">
+                    <input type="text" id="cruiseLinkUrl" class="form-control" readonly>
+                    <button class="btn btn-outline-success" type="button" onclick="copyCruiseLink()">
+                        <i class="bi bi-clipboard me-1"></i>복사
+                    </button>
+                    <button class="btn btn-success" type="button" onclick="openCruiseLink()">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>열기
+                    </button>
+                </div>
+            </div>
+        `;
+
         // 전체 추천 텍스트가 있는 경우
         if (data.fullRecommendation && !data.cruiseInfo) {
             html = `
@@ -277,12 +300,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             }
             
-            // CRUISEDIRECT 링크를 추천된 크루즈 정보로 업데이트
-            const cruiseLink = updateCruiseDirectLink(data);
+            // 백엔드에서 받은 크루즈 링크 또는 프론트엔드에서 생성한 링크 사용
+            const finalCruiseLink = cruiseLink || updateCruiseDirectLink(data);
             
-            // 생성된 링크를 데이터베이스에 저장
-            if (cruiseLink && window.lastRecommendationId) {
-                updateCruiseLinkInDatabase(window.lastRecommendationId, cruiseLink);
+            // 생성된 링크를 화면에 표시
+            if (finalCruiseLink) {
+                displayCruiseLink(finalCruiseLink);
+                // CRUISEDIRECT 버튼 링크도 업데이트
+                const cruisedirectBtn = document.getElementById('cruisedirectLink');
+                if (cruisedirectBtn) {
+                    cruisedirectBtn.href = finalCruiseLink;
+                }
             }
         }, 100);
         
@@ -309,6 +337,51 @@ document.addEventListener('DOMContentLoaded', function() {
             errorMessage.style.display = 'none';
         }, 5000);
     }
+
+    // 크루즈 링크 표시 함수
+    function displayCruiseLink(cruiseLink) {
+        const cruiseLinkInfo = document.getElementById('cruiseLinkInfo');
+        const cruiseLinkUrl = document.getElementById('cruiseLinkUrl');
+        
+        if (cruiseLinkInfo && cruiseLinkUrl && cruiseLink) {
+            cruiseLinkUrl.value = cruiseLink;
+            cruiseLinkInfo.style.display = 'block';
+            console.log('크루즈 링크 표시:', cruiseLink);
+        }
+    }
+
+    // 크루즈 링크 복사 함수
+    window.copyCruiseLink = function() {
+        const cruiseLinkUrl = document.getElementById('cruiseLinkUrl');
+        if (cruiseLinkUrl) {
+            cruiseLinkUrl.select();
+            cruiseLinkUrl.setSelectionRange(0, 99999);
+            
+            try {
+                document.execCommand('copy');
+                alert('크루즈 링크가 클립보드에 복사되었습니다!');
+            } catch (err) {
+                // 모던 브라우저용 Clipboard API 시도
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(cruiseLinkUrl.value).then(() => {
+                        alert('크루즈 링크가 클립보드에 복사되었습니다!');
+                    }).catch(() => {
+                        alert('복사에 실패했습니다. 링크를 직접 선택하여 복사해주세요.');
+                    });
+                } else {
+                    alert('복사에 실패했습니다. 링크를 직접 선택하여 복사해주세요.');
+                }
+            }
+        }
+    };
+
+    // 크루즈 링크 열기 함수
+    window.openCruiseLink = function() {
+        const cruiseLinkUrl = document.getElementById('cruiseLinkUrl');
+        if (cruiseLinkUrl && cruiseLinkUrl.value) {
+            window.open(cruiseLinkUrl.value, '_blank');
+        }
+    };
 
     // 화면 캡쳐 및 공유 기능
     window.captureAndShare = async function() {
