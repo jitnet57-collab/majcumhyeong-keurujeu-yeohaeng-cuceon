@@ -12,7 +12,8 @@ function setupCustomAuth(app) {
         saveUninitialized: false,
         store: new PostgresSessionStore({
             conString: process.env.DATABASE_URL,
-            createTableIfMissing: true,
+            createTableIfMissing: false, // 테이블이 이미 존재하므로 생성하지 않음
+            tableName: 'sessions'
         }),
         cookie: {
             secure: false, // development에서는 false
