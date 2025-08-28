@@ -507,7 +507,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 
                 downloadImageFile(blob);
-            }, 'image/jpeg', 0.95); // JPEG로 95% 고품질 압축
+            }, 'image/png'); // PNG로 무손실 압축
         } catch (error) {
             console.error('캡쳐 오류:', error);
             downloadImageFile(null);
@@ -540,7 +540,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `cruise-recommendation-${new Date().getTime()}.png`;
+            const fileExtension = blob.type.includes('png') ? 'png' : 'jpg';
+            a.download = `cruise-recommendation-${new Date().getTime()}.${fileExtension}`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -737,13 +738,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // 캔버스를 압축된 JPEG 이미지로 변환 (더 작은 파일 크기)
-            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9); // 90% 고품질로 압축
+            // 캔버스를 압축된 JPEG 이미지로 변환
+            const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
             
             console.log('이미지 데이터 크기:', Math.round(imageDataUrl.length / 1024), 'KB');
             
-            // 이미지가 포함된 HTML 생성
-            const htmlWithImage = `
+            // 화면의 실제 텍스트 내용도 추출
+            const textContent = resultContent ? resultContent.innerText || resultContent.textContent || '' : '';
+            
+            // 이미지와 텍스트가 모두 포함된 완전한 HTML 생성
+            const completeHtml = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -753,7 +757,13 @@ document.addEventListener('DOMContentLoaded', function() {
         body { 
             font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; 
             margin: 20px;
-            text-align: center;
+            line-height: 1.6;
+        }
+        .header { 
+            text-align: center; 
+            margin-bottom: 30px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 15px;
         }
         .screenshot { 
             max-width: 100%; 
@@ -761,19 +771,40 @@ document.addEventListener('DOMContentLoaded', function() {
             border: 1px solid #ddd;
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin: 20px 0;
         }
-        h1 { color: #2c3e50; margin-bottom: 20px; }
+        .text-content {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            white-space: pre-line;
+        }
         .timestamp { 
             color: #666; 
             font-size: 12px; 
-            margin-top: 10px; 
+        }
+        h1 { 
+            color: #2c3e50; 
+            margin: 0;
         }
     </style>
 </head>
 <body>
-    <h1>크루즈 여행 추천</h1>
-    <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
-    <img src="${imageDataUrl}" alt="크루즈 추천 결과" class="screenshot" />
+    <div class="header">
+        <h1>크루즈 여행 추천</h1>
+        <p class="timestamp">생성일: ${new Date().toLocaleString('ko-KR')}</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <h2>화면 캡쳐</h2>
+        <img src="${imageDataUrl}" alt="크루즈 추천 결과" class="screenshot" />
+    </div>
+    
+    <div class="text-content">
+        <h2>추천 내용</h2>
+        ${textContent}
+    </div>
 </body>
 </html>`;
 
@@ -784,7 +815,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        content: htmlWithImage
+                        content: completeHtml
                     })
                 });
                 
