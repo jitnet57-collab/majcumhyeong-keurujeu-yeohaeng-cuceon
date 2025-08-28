@@ -14,6 +14,29 @@ class DatabaseStorage {
     }
   }
 
+  async getUserByPhone(phone) {
+    try {
+      const [user] = await db.select().from(users).where(eq(users.phone, phone));
+      return user;
+    } catch (error) {
+      console.error("Error getting user by phone:", error);
+      return undefined;
+    }
+  }
+
+  async createUser(userData) {
+    try {
+      const [user] = await db
+        .insert(users)
+        .values(userData)
+        .returning();
+      return user;
+    } catch (error) {
+      console.error("Error creating user:", error);
+      throw error;
+    }
+  }
+
   async upsertUser(userData) {
     try {
       const [user] = await db

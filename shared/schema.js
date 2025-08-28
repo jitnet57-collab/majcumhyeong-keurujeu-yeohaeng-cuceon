@@ -21,11 +21,12 @@ const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table.
-// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+// User storage table - 커스텀 로그인 시스템
 const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
+  phone: varchar("phone").notNull().unique(), // 핸드폰 번호
+  countryCode: varchar("country_code").notNull().default('+82'), // 국가 코드
+  email: varchar("email").notNull(), // 비밀번호 역할
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),

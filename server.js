@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const { setupAuth, isAuthenticated } = require('./server/replitAuth');
+const { setupCustomAuth, requireAuth, isAuthenticated } = require('./server/customAuth');
 const { storage } = require('./server/storage');
 const recommendRoute = require('./routes/recommend');
 
@@ -15,31 +15,15 @@ app.use(express.static('public'));
 
 // Initialize authentication
 async function initializeServer() {
-    try {
-        await setupAuth(app);
-        console.log('Authentication system initialized');
-    } catch (error) {
-        console.log('Authentication system skipped:', error.message);
-    }
-
-    // Auth routes
-    app.get('/api/auth/user', isAuthenticated, async (req, res) => {
-        try {
-            const userId = req.user.claims.sub;
-            const user = await storage.getUser(userId);
-            res.json(user);
-        } catch (error) {
-            console.error("Error fetching user:", error);
-            res.status(500).json({ message: "Failed to fetch user" });
-        }
-    });
+    // 커스텀 인증 시스템 설정
+    setupCustomAuth(app);
 
     // Get user's cruise recommendations
     app.get('/api/recommendations', async (req, res) => {
         try {
-            if (req.isAuthenticated?.() && req.user?.claims?.sub) {
+            if (req.session && req.session.userId) {
                 // 로그인된 사용자의 추천 내역
-                const userId = req.user.claims.sub;
+                const userId = req.session.userId;
                 const recommendations = await storage.getUserRecommendations(userId);
                 res.json({ success: true, data: recommendations });
             } else {

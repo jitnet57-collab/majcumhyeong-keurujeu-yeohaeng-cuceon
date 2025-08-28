@@ -8,9 +8,9 @@ router.get('/history', async (req, res) => {
     try {
         let records = [];
         
-        if (req.isAuthenticated?.() && req.user?.claims?.sub) {
+        if (req.session && req.session.userId) {
             // 로그인된 사용자의 기록
-            const userId = req.user.claims.sub;
+            const userId = req.session.userId;
             records = await storage.getUserRecommendations(userId);
         } else {
             // 게스트 사용자의 세션 기록
@@ -46,9 +46,9 @@ router.get('/history/:id', async (req, res) => {
 
         let record;
         
-        if (req.isAuthenticated?.() && req.user?.claims?.sub) {
+        if (req.session && req.session.userId) {
             // 로그인된 사용자 - 자신의 기록만 조회 가능
-            const userId = req.user.claims.sub;
+            const userId = req.session.userId;
             const records = await storage.getUserRecommendations(userId);
             record = records.find(r => r.id === id);
         } else {

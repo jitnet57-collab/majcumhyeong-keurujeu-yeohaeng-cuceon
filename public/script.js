@@ -985,8 +985,122 @@ document.addEventListener('DOMContentLoaded', function() {
             loginSection.classList.add('d-none');
             userSection.classList.remove('d-none');
             
-            const displayName = user.firstName || user.email || '사용자';
+            const displayName = user.firstName || user.phone || '사용자';
             userName.textContent = displayName;
         }
     }
+
+    // 로그인 폼 이벤트 리스너
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                phone: document.getElementById('loginPhone').value,
+                countryCode: document.getElementById('loginCountryCode').value,
+                email: document.getElementById('loginEmail').value
+            };
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('로그인되었습니다.');
+                    bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
+                    checkAuthStatus(); // 인증 상태 새로고침
+                } else {
+                    alert(result.error || '로그인에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('로그인 오류:', error);
+                alert('로그인 중 오류가 발생했습니다.');
+            }
+        });
+    }
+
+    // 회원가입 폼 이벤트 리스너
+    const registerForm = document.getElementById('registerForm');
+    if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                phone: document.getElementById('registerPhone').value,
+                countryCode: document.getElementById('registerCountryCode').value,
+                email: document.getElementById('registerEmail').value,
+                firstName: document.getElementById('registerFirstName').value,
+                lastName: document.getElementById('registerLastName').value
+            };
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                    credentials: 'include'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('회원가입이 완료되었습니다.');
+                    bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+                    checkAuthStatus(); // 인증 상태 새로고침
+                } else {
+                    alert(result.error || '회원가입에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('회원가입 오류:', error);
+                alert('회원가입 중 오류가 발생했습니다.');
+            }
+        });
+    }
 });
+
+// 전역 함수들 (HTML onclick에서 호출)
+
+// 로그인 모달 표시
+function showLoginModal() {
+    const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+}
+
+// 회원가입 모달 표시
+function showRegisterModal() {
+    const registerModal = new bootstrap.Modal(document.getElementById('registerModal'));
+    registerModal.show();
+}
+
+// 로그아웃
+async function logout() {
+    try {
+        const response = await fetch('/api/auth/logout', {
+            method: 'POST',
+            credentials: 'include'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert('로그아웃되었습니다.');
+            window.location.reload(); // 페이지 새로고침
+        } else {
+            alert('로그아웃에 실패했습니다.');
+        }
+    } catch (error) {
+        console.error('로그아웃 오류:', error);
+        alert('로그아웃 중 오류가 발생했습니다.');
+    }
+}

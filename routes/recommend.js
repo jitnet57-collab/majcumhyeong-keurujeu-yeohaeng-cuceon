@@ -33,7 +33,7 @@ router.post('/recommend', async (req, res) => {
         
         try {
             const recommendationData = {
-                userId: req.isAuthenticated?.() && req.user?.claims?.sub ? req.user.claims.sub : null,
+                userId: req.session && req.session.userId ? req.session.userId : null,
                 sessionId: sessionId,
                 userIp: userIp,
                 region: userInput.region,

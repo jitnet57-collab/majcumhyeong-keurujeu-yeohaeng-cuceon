@@ -20,9 +20,12 @@
                 <!-- 로그인 상태 표시 -->
                 <div id="authStatus">
                     <div id="loginSection" class="d-none">
-                        <a href="/api/login" class="btn btn-light btn-sm">
+                        <button class="btn btn-light btn-sm me-2" onclick="showLoginModal()">
                             <i class="bi bi-box-arrow-in-right me-1"></i>로그인
-                        </a>
+                        </button>
+                        <button class="btn btn-outline-light btn-sm" onclick="showRegisterModal()">
+                            <i class="bi bi-person-plus me-1"></i>회원가입
+                        </button>
                     </div>
                     <div id="userSection" class="d-none">
                         <div class="dropdown">
@@ -30,9 +33,9 @@
                                 <i class="bi bi-person-circle me-1"></i><span id="userName">사용자</span>
                             </button>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="/api/logout">
+                                <li><button class="dropdown-item" onclick="logout()">
                                     <i class="bi bi-box-arrow-right me-1"></i>로그아웃
-                                </a></li>
+                                </button></li>
                             </ul>
                         </div>
                     </div>
@@ -500,6 +503,104 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 로그인 모달 -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>로그인
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="loginCountryCode" class="form-label">국가</label>
+                                <select class="form-select" id="loginCountryCode" required>
+                                    <option value="+82" selected>🇰🇷 +82 (한국)</option>
+                                    <option value="+1">🇺🇸 +1 (미국)</option>
+                                    <option value="+86">🇨🇳 +86 (중국)</option>
+                                    <option value="+81">🇯🇵 +81 (일본)</option>
+                                    <option value="+44">🇬🇧 +44 (영국)</option>
+                                    <option value="+33">🇫🇷 +33 (프랑스)</option>
+                                    <option value="+49">🇩🇪 +49 (독일)</option>
+                                    <option value="+61">🇦🇺 +61 (호주)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="loginPhone" class="form-label">핸드폰 번호</label>
+                                <input type="tel" class="form-control" id="loginPhone" placeholder="010-1234-5678" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">이메일 (비밀번호)</label>
+                            <input type="email" class="form-control" id="loginEmail" placeholder="your@email.com" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>로그인
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 회원가입 모달 -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-person-plus me-2"></i>회원가입
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="registerCountryCode" class="form-label">국가</label>
+                                <select class="form-select" id="registerCountryCode" required>
+                                    <option value="+82" selected>🇰🇷 +82 (한국)</option>
+                                    <option value="+1">🇺🇸 +1 (미국)</option>
+                                    <option value="+86">🇨🇳 +86 (중국)</option>
+                                    <option value="+81">🇯🇵 +81 (일본)</option>
+                                    <option value="+44">🇬🇧 +44 (영국)</option>
+                                    <option value="+33">🇫🇷 +33 (프랑스)</option>
+                                    <option value="+49">🇩🇪 +49 (독일)</option>
+                                    <option value="+61">🇦🇺 +61 (호주)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="registerPhone" class="form-label">핸드폰 번호</label>
+                                <input type="tel" class="form-control" id="registerPhone" placeholder="010-1234-5678" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label">이메일 (비밀번호로 사용)</label>
+                            <input type="email" class="form-control" id="registerEmail" placeholder="your@email.com" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="registerFirstName" class="form-label">이름 (선택)</label>
+                                <input type="text" class="form-control" id="registerFirstName" placeholder="홍길동">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="registerLastName" class="form-label">성 (선택)</label>
+                                <input type="text" class="form-control" id="registerLastName" placeholder="홍">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-person-plus me-1"></i>회원가입
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
