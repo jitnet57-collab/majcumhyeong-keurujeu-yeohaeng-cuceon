@@ -550,20 +550,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            // JPEG 형식으로 직접 변환 (고품질)
-            const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
+            // 강제로 JPG 생성
+            console.log('=== JPG 변환 시작 ===');
             
-            // Data URL을 Blob으로 변환
-            fetch(jpegDataUrl)
-                .then(res => res.blob())
-                .then(blob => {
-                    console.log('JPEG Blob 생성 완료', 'size:', blob.size, 'type:', blob.type);
-                    downloadImageFile(blob, 'jpg');
-                })
-                .catch(error => {
-                    console.error('JPEG Blob 생성 오류:', error);
-                    downloadImageFile(null);
-                });
+            try {
+                // JPEG 형식으로 변환 (최고 품질)
+                const jpegDataUrl = canvas.toDataURL('image/jpeg', 1.0);
+                console.log('JPEG DataURL 생성 완료, 크기:', Math.round(jpegDataUrl.length / 1024), 'KB');
+                
+                // Base64를 Blob으로 변환
+                const byteCharacters = atob(jpegDataUrl.split(',')[1]);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const jpegBlob = new Blob([byteArray], { type: 'image/jpeg' });
+                
+                console.log('JPEG Blob 생성 완료:', jpegBlob.size, 'bytes, type:', jpegBlob.type);
+                downloadImageFile(jpegBlob, 'jpg');
+                
+            } catch (error) {
+                console.error('JPG 변환 실패:', error);
+                alert('이미지 변환에 실패했습니다. 다시 시도해주세요.');
+            }
         } catch (error) {
             console.error('캡쳐 오류:', error);
             downloadImageFile(null);
@@ -573,22 +583,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // 버튼용 캡쳐 기능
     window.captureScreen = window.captureAndShare;
     
-    // 이미지 다운로드 헬퍼 함수
+    // JPG 이미지 다운로드 함수 (텍스트 다운로드 제거)
     function downloadImageFile(blob, forceExtension = null) {
         if (!blob) {
-            console.log('Blob이 없어 텍스트 버전 다운로드');
-            // Blob이 없으면 텍스트 버전 다운로드
-            const textContent = resultContent ? resultContent.innerText : '크루즈 추천 결과';
-            const textBlob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(textBlob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `cruise-recommendation-${new Date().getTime()}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            console.log('텍스트 다운로드 완료');
+            console.error('캡쳐 실패 - JPG 파일 생성 불가');
+            alert('캡쳐에 실패했습니다. 페이지를 새로고침하고 다시 시도해주세요.');
             return;
         }
         
@@ -597,22 +596,24 @@ document.addEventListener('DOMContentLoaded', function() {
             const a = document.createElement('a');
             a.href = url;
             
-            // 강제 확장자가 있으면 사용, 아니면 blob type에서 확인
-            let fileExtension = forceExtension;
-            if (!fileExtension) {
-                fileExtension = blob.type.includes('png') ? 'png' : 'jpg';
-            }
-            
+            // 무조건 JPG로 저장
+            const fileExtension = 'jpg';
             a.download = `cruise-recommendation-${new Date().getTime()}.${fileExtension}`;
-            console.log('다운로드 파일:', a.download, 'Type:', blob.type);
+            
+            console.log('=== JPG 다운로드 실행 ===');
+            console.log('파일명:', a.download);
+            console.log('Blob 타입:', blob.type);
+            console.log('Blob 크기:', blob.size, 'bytes');
             
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            console.log('이미지 다운로드 완료 - 확장자:', fileExtension);
+            
+            console.log('=== JPG 다운로드 완료 ===');
         } catch (error) {
-            console.error('다운로드 오류:', error);
+            console.error('JPG 다운로드 오류:', error);
+            alert('파일 다운로드에 실패했습니다.');
         }
     }
     
