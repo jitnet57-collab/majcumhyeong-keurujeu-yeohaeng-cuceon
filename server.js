@@ -13,6 +13,7 @@ app.use(express.static('public'));
 
 // Routes
 app.use('/api', recommendRoute);
+app.use('/api', require('./routes/history'));
 
 // Serve the main page
 app.get('/', (req, res) => {

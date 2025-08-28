@@ -340,4 +340,369 @@ document.addEventListener('DOMContentLoaded', function() {
         resultDiv.style.display = 'none';
         errorMessage.style.display = 'none';
     };
+
+    // 히스토리 관련 기능
+    let currentEditingId = null;
+    const historyTab = document.getElementById('history-tab');
+    const historyLoadingSpinner = document.getElementById('historyLoadingSpinner');
+    const historyList = document.getElementById('historyList');
+    const emptyHistoryMessage = document.getElementById('emptyHistoryMessage');
+    const historyDetailModal = new bootstrap.Modal(document.getElementById('historyDetailModal'));
+    const editHistoryModal = new bootstrap.Modal(document.getElementById('editHistoryModal'));
+    
+    // 기록 탭 클릭 시 기록 로드
+    historyTab.addEventListener('click', function() {
+        loadHistory();
+    });
+
+    // 기록 목록 로드
+    async function loadHistory() {
+        try {
+            historyLoadingSpinner.style.display = 'block';
+            historyList.style.display = 'none';
+            emptyHistoryMessage.style.display = 'none';
+
+            const response = await fetch('/api/history');
+            const result = await response.json();
+
+            if (result.success && result.data.length > 0) {
+                displayHistoryList(result.data);
+                historyList.style.display = 'block';
+            } else {
+                emptyHistoryMessage.style.display = 'block';
+            }
+        } catch (error) {
+            console.error('기록 로드 오류:', error);
+            emptyHistoryMessage.style.display = 'block';
+        } finally {
+            historyLoadingSpinner.style.display = 'none';
+        }
+    }
+
+    // 기록 목록 표시
+    function displayHistoryList(records) {
+        let html = '<div class="row g-3">';
+        
+        records.forEach(record => {
+            const date = new Date(record.createdAt).toLocaleDateString('ko-KR', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            html += `
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 history-card" data-id="${record.id}">
+                        <div class="card-body">
+                            <h6 class="card-title text-primary">
+                                <i class="bi bi-geo-alt"></i> ${record.region}
+                            </h6>
+                            <div class="small text-muted mb-2">
+                                <i class="bi bi-clock"></i> ${date}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-light text-dark">
+                                    <i class="bi bi-people"></i> ${record.people}명
+                                </span>
+                                <span class="badge bg-light text-dark">
+                                    ${record.style}
+                                </span>
+                            </div>
+                            <div class="small mb-3">
+                                <div><strong>나이대:</strong> ${record.age}</div>
+                                <div><strong>기간:</strong> ${record.days}</div>
+                                <div><strong>예산:</strong> ${record.budget}</div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary btn-sm" onclick="viewHistoryDetail(${record.id})">
+                                    <i class="bi bi-eye"></i> 상세보기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        historyList.innerHTML = html;
+    }
+
+    // 기록 상세 보기
+    window.viewHistoryDetail = async function(id) {
+        try {
+            const response = await fetch(`/api/history/${id}`);
+            const result = await response.json();
+
+            if (result.success) {
+                displayHistoryDetail(result.data);
+                currentEditingId = id;
+                historyDetailModal.show();
+            }
+        } catch (error) {
+            console.error('기록 상세 조회 오류:', error);
+            alert('기록을 불러오는데 실패했습니다.');
+        }
+    };
+
+    // 기록 상세 표시
+    function displayHistoryDetail(record) {
+        const date = new Date(record.createdAt).toLocaleDateString('ko-KR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        let html = `
+            <div class="mb-4">
+                <h5 class="text-primary mb-3"><i class="bi bi-info-circle"></i> 검색 조건</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="border rounded p-3">
+                            <div><strong><i class="bi bi-geo-alt"></i> 지역:</strong> ${record.region}</div>
+                            <div><strong><i class="bi bi-people"></i> 인원:</strong> ${record.people}명</div>
+                            <div><strong><i class="bi bi-person"></i> 성별:</strong> ${record.gender}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded p-3">
+                            <div><strong><i class="bi bi-calendar"></i> 나이대:</strong> ${record.age}</div>
+                            <div><strong><i class="bi bi-heart"></i> 스타일:</strong> ${record.style}</div>
+                            <div><strong><i class="bi bi-calendar-range"></i> 기간:</strong> ${record.days}</div>
+                            <div><strong><i class="bi bi-currency-dollar"></i> 예산:</strong> ${record.budget}</div>
+                        </div>
+                    </div>
+                </div>
+                ${record.additional ? `
+                    <div class="mt-3">
+                        <strong><i class="bi bi-chat-left-text"></i> 추가 요청사항:</strong>
+                        <div class="border rounded p-3 mt-2">${record.additional}</div>
+                    </div>
+                ` : ''}
+                <div class="text-muted mt-3">
+                    <small><i class="bi bi-clock"></i> 생성일: ${date}</small>
+                </div>
+            </div>
+        `;
+
+        if (record.recommendation) {
+            html += `
+                <div class="border-top pt-4">
+                    <h5 class="text-success mb-3"><i class="bi bi-star"></i> 추천 결과</h5>
+                    <div id="historyRecommendationContent">
+            `;
+            
+            // 추천 결과를 기존 displayRecommendation 함수와 동일한 방식으로 표시
+            html += generateRecommendationHTML(record.recommendation);
+            
+            html += `
+                    </div>
+                </div>
+            `;
+        }
+
+        document.getElementById('historyDetailContent').innerHTML = DOMPurify.sanitize(html);
+    }
+
+    // 추천 HTML 생성 (기존 로직 재사용)
+    function generateRecommendationHTML(data) {
+        let html = '';
+        
+        // 여행사 링크 제외하고 크루즈 정보만 표시
+        if (data.cruiseInfo) {
+            html += `
+                <div class="cruise-info mb-4 p-4 rounded-4" style="background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-left: 5px solid #4facfe;">
+                    <h6 class="text-primary mb-3">
+                        <i class="bi bi-ship-fill me-2"></i>추천 크루즈 정보
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong><i class="bi bi-building me-1"></i>크루즈 라인:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.line || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="bi bi-ship me-1"></i>선박명:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.ship || 'N/A'}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-week me-1"></i>총 여행 기간:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.duration || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="bi bi-currency-dollar me-1"></i>예상 비용:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.cost || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.7);">
+                        <h6><i class="bi bi-lightbulb-fill text-warning me-1"></i>추천 이유</h6>
+                        <p class="mb-0">${data.cruiseInfo.reason || ''}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 일자별 일정
+        if (data.itinerary && data.itinerary.length > 0) {
+            html += `
+                <h6 class="mb-3"><i class="bi bi-calendar-week"></i> 일자별 여행 일정</h6>
+                <div class="itinerary">
+            `;
+            
+            data.itinerary.forEach((day, index) => {
+                html += `
+                    <div class="itinerary-day">
+                        <h6>${day.day || `${index + 1}일차`}</h6>
+                        <p><strong>위치:</strong> ${day.location || 'N/A'}</p>
+                        <p><strong>활동:</strong> ${day.activities || 'N/A'}</p>
+                        ${day.highlights ? `<p><strong>하이라이트:</strong> ${day.highlights}</p>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+        }
+
+        // 추가 정보
+        if (data.additionalInfo) {
+            html += `
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6><i class="bi bi-info-circle"></i> 추가 정보</h6>
+                    <p>${data.additionalInfo}</p>
+                </div>
+            `;
+        }
+
+        // 전체 추천 텍스트가 있는 경우
+        if (data.fullRecommendation && !data.cruiseInfo) {
+            html = `
+                <div class="full-recommendation">
+                    <h6><i class="bi bi-compass"></i> 맞춤 크루즈 추천</h6>
+                    <div style="white-space: pre-line; line-height: 1.6;">${data.fullRecommendation}</div>
+                </div>
+            `;
+        }
+
+        return html;
+    }
+
+    // 수정 버튼 클릭
+    document.getElementById('editHistoryBtn').addEventListener('click', function() {
+        if (currentEditingId) {
+            openEditModal(currentEditingId);
+        }
+    });
+
+    // 삭제 버튼 클릭
+    document.getElementById('deleteHistoryBtn').addEventListener('click', function() {
+        if (currentEditingId && confirm('정말로 이 기록을 삭제하시겠습니까?')) {
+            deleteHistory(currentEditingId);
+        }
+    });
+
+    // 수정 모달 열기
+    async function openEditModal(id) {
+        try {
+            const response = await fetch(`/api/history/${id}`);
+            const result = await response.json();
+
+            if (result.success) {
+                populateEditForm(result.data);
+                historyDetailModal.hide();
+                editHistoryModal.show();
+            }
+        } catch (error) {
+            console.error('수정 모달 열기 오류:', error);
+            alert('수정 폼을 불러오는데 실패했습니다.');
+        }
+    }
+
+    // 수정 폼에 데이터 채우기
+    function populateEditForm(record) {
+        document.getElementById('editRegion').value = record.region;
+        document.getElementById('editPeople').value = record.people;
+        document.querySelector(`input[name="gender"][value="${record.gender}"]`).checked = true;
+        document.getElementById('editAge').value = record.age;
+        document.getElementById('editStyle').value = record.style;
+        document.getElementById('editDays').value = record.days;
+        document.getElementById('editBudget').value = record.budget;
+        document.getElementById('editAdditional').value = record.additional || '';
+    }
+
+    // 수정 완료 버튼 클릭
+    document.getElementById('saveHistoryBtn').addEventListener('click', async function() {
+        if (!currentEditingId) return;
+
+        const formData = new FormData(document.getElementById('editHistoryForm'));
+        const data = {
+            region: formData.get('region'),
+            people: formData.get('people'),
+            gender: formData.get('gender'),
+            age: formData.get('age'),
+            style: formData.get('style'),
+            days: formData.get('days'),
+            budget: formData.get('budget'),
+            additional: formData.get('additional') || ''
+        };
+
+        // 입력 검증
+        if (!data.region || !data.people || !data.gender || !data.age || !data.style || !data.days || !data.budget) {
+            alert('모든 필수 정보를 입력해주세요.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/history/${currentEditingId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('추천이 성공적으로 수정되었습니다!');
+                editHistoryModal.hide();
+                loadHistory(); // 목록 새로고침
+                currentEditingId = null;
+            } else {
+                alert(result.error || '수정에 실패했습니다.');
+            }
+        } catch (error) {
+            console.error('수정 오류:', error);
+            alert('수정 중 오류가 발생했습니다.');
+        }
+    });
+
+    // 기록 삭제
+    async function deleteHistory(id) {
+        try {
+            const response = await fetch(`/api/history/${id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('기록이 성공적으로 삭제되었습니다.');
+                historyDetailModal.hide();
+                loadHistory(); // 목록 새로고침
+                currentEditingId = null;
+            } else {
+                alert(result.error || '삭제에 실패했습니다.');
+            }
+        } catch (error) {
+            console.error('삭제 오류:', error);
+            alert('삭제 중 오류가 발생했습니다.');
+        }
+    }
 });
