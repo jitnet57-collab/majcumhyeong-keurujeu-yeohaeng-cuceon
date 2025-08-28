@@ -119,269 +119,153 @@ document.addEventListener('DOMContentLoaded', function() {
     function displayRecommendation(data, cruiseLink = null) {
         let html = '';
         
-        // 여행사 스타일 크루즈 카드 형태로 구성
-        html = `
-            <div class="cruise-product-card shadow-lg rounded-4 overflow-hidden mb-4" style="background: white; border: 1px solid #e0e0e0;">
-                
-                <!-- 상품 이미지 및 정보 섹션 -->
-                <div class="row g-0">
+        // 여행사 링크 섹션
+        html += `
+            <div class="travel-partners mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <h5 class="mb-4 text-center">
+                    <i class="bi bi-bookmark-star text-warning me-2"></i>크루즈 예약
+                </h5>
+                <div class="row g-3">
                     <div class="col-md-6">
-                        <!-- 대표 이미지 -->
-                        <div class="cruise-image-container position-relative" style="height: 320px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-                            <div class="position-absolute top-50 start-50 translate-middle text-center text-white">
-                                <i class="bi bi-ship" style="font-size: 4rem; opacity: 0.3;"></i>
-                                <div class="mt-2 h5">${data.cruiseInfo?.ship || '크루즈 선박'}</div>
-                                <div class="small">${data.cruiseInfo?.line || '크루즈 라인'}</div>
-                            </div>
-                            
-                            <!-- 상품 타입 태그 -->
-                            <div class="position-absolute top-0 start-0 m-2">
-                                <span class="badge bg-primary px-3 py-2">크루즈</span>
-                            </div>
-                            
-                            <!-- 찜하기, 인쇄하기 버튼 -->
-                            <div class="position-absolute top-0 end-0 m-2">
-                                <button class="btn btn-sm btn-light rounded-circle me-1" style="width: 36px; height: 36px;">
-                                    <i class="bi bi-heart text-muted"></i>
-                                </button>
-                                <button class="btn btn-sm btn-light rounded-circle" style="width: 36px; height: 36px;" onclick="window.print()">
-                                    <i class="bi bi-printer text-muted"></i>
-                                </button>
-                            </div>
-                            
-                            <!-- 하단 썸네일 이미지들 -->
-                            <div class="position-absolute bottom-0 start-0 end-0 p-2">
-                                <div class="d-flex gap-1">
-                                    <div class="thumb-image" style="width: 48px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 4px; backdrop-filter: blur(10px);"></div>
-                                    <div class="thumb-image" style="width: 48px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 4px; backdrop-filter: blur(10px);"></div>
-                                    <div class="thumb-image" style="width: 48px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 4px; backdrop-filter: blur(10px);"></div>
-                                    <div class="thumb-image" style="width: 48px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 4px; backdrop-filter: blur(10px);"></div>
-                                    <div class="thumb-more d-flex align-items-center justify-content-center text-white" style="width: 48px; height: 36px; background: rgba(0,0,0,0.3); border-radius: 4px;">
-                                        <i class="bi bi-chevron-right"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <a href="https://affiliate.klook.com/redirect?aid=94869&aff_adid=1110740&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2Fsearch%2Fresult%2F%3Fquery%3D%25EB%25A1%259C%25EC%2596%2584%25EC%25BA%2585%25EB%25A6%25AC%25EB%25B9%2584%25EC%2595%2588%2520%25ED%2581%25AC%25EB%25A3%25A8%25EC%25A6%2598%26needQueryIdentification%3Dtrue%26spm%3DSearchResult.SearchSuggest_LIST%26clickId%3Dae25dcd6d9" 
+                           target="_blank" class="btn btn-outline-primary btn-lg w-100 py-3 border-2">
+                            <i class="bi bi-airplane-fill me-2"></i>클룩에서 예약하기
+                            <br><small class="opacity-75">글로벌 액티비티 전문</small>
+                        </a>
                     </div>
-                    
                     <div class="col-md-6">
-                        <div class="p-4">
-                            <!-- 상품명 및 기본 정보 -->
-                            <div class="mb-3">
-                                <h4 class="fw-bold mb-2" style="color: #333; font-size: 18px;">
-                                    ${data.cruiseInfo?.title || '[추천 크루즈] ' + (data.cruiseInfo?.line || '크루즈 라인') + ' ' + (data.cruiseInfo?.duration || '여행')}
-                                </h4>
-                                
-                                <!-- 행정번호 -->
-                                <div class="mb-3 d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="text-muted small">행사번호</span>
-                                        <span class="ms-2" style="color: #666;">CR${Date.now().toString().slice(-6)}</span>
-                                        <span class="text-muted small ms-2">(상품번호 OUAA24000050)</span>
-                                    </div>
-                                    <div class="text-end">
-                                        <button class="btn btn-outline-primary btn-sm">더 좋은정보 보기</button>
-                                    </div>
-                                </div>
-                                
-                                <!-- 여행 기간 -->
-                                <div class="travel-period mb-3">
-                                    <span class="badge bg-light text-dark px-3 py-2 me-2">
-                                        <i class="bi bi-calendar-event me-1"></i>${data.cruiseInfo?.duration || '3박 4일'}
-                                    </span>
-                                    <span class="badge bg-light text-dark px-3 py-2">
-                                        <i class="bi bi-people me-1"></i>승객정원
-                                    </span>
-                                    <span class="badge bg-light text-dark px-3 py-2 ms-2">
-                                        <i class="bi bi-check-circle me-1"></i>수하물규정
-                                    </span>
-                                </div>
+                        <a id="cruisedirectLink" href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" 
+                           target="_blank" class="btn btn-outline-success btn-lg w-100 py-3 border-2">
+                            <i class="bi bi-ship-fill me-2"></i>CRUISEDIRECT에서 검색
+                            <br><small class="opacity-75">추천 크루즈 바로 검색</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 크루즈 기본 정보
+        if (data.cruiseInfo) {
+            html += `
+                <div class="cruise-info mb-4 p-4 rounded-4" style="background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-left: 5px solid #4facfe;">
+                    <h4 class="text-primary mb-3">
+                        <i class="bi bi-ship-fill me-2"></i>추천 크루즈 정보
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong><i class="bi bi-building me-1"></i>크루즈 라인:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.line || 'N/A'}</span>
                             </div>
-                            
-                            <!-- 일정 정보 -->
-                            <div class="schedule-info mb-3">
-                                <!-- 출발 정보 -->
-                                <div class="d-flex align-items-center justify-content-between mb-2 p-2" style="background: #f8f9fa; border-radius: 8px;">
-                                    <div class="d-flex align-items-center">
-                                        <span class="badge bg-primary me-2">가는편</span>
-                                        <i class="bi bi-airplane-engines text-primary me-2"></i>
-                                        <span class="small text-muted">아시아나항공</span>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="fw-bold">${data.cruiseInfo?.departureDate ? new Date(data.cruiseInfo.departureDate).toLocaleDateString('ko-KR', {month: '2-digit', day: '2-digit'}) + '(금)' : '08-29(금)'}</div>
-                                        <div class="small text-muted">09:00</div>
-                                    </div>
-                                    <div class="px-3">
-                                        <i class="bi bi-arrow-right text-muted"></i>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="fw-bold">첫 기항지</div>
-                                        <div class="small text-muted">10:05</div>
-                                    </div>
-                                </div>
-                                
-                                <!-- 복귀 정보 -->
-                                <div class="d-flex align-items-center justify-content-between p-2" style="background: #f8f9fa; border-radius: 8px;">
-                                    <div class="d-flex align-items-center">
-                                        <span class="badge bg-success me-2">오는편</span>
-                                        <i class="bi bi-airplane-engines text-success me-2"></i>
-                                        <span class="small text-muted">아시아나항공</span>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="fw-bold">마지막 기항지</div>
-                                        <div class="small text-muted">16:20</div>
-                                    </div>
-                                    <div class="px-3">
-                                        <i class="bi bi-arrow-right text-muted"></i>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="fw-bold">${data.cruiseInfo?.returnDate ? new Date(data.cruiseInfo.returnDate).toLocaleDateString('ko-KR', {month: '2-digit', day: '2-digit'}) + '(월)' : '09-01(월)'}</div>
-                                        <div class="small text-muted">19:20</div>
-                                    </div>
-                                </div>
+                            <div class="info-item">
+                                <strong><i class="bi bi-ship me-1"></i>선박명:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.ship || 'N/A'}</span>
                             </div>
-                            
-                            <!-- 예약 현황 -->
-                            <div class="booking-status mb-3 p-2" style="background: #fff3cd; border-radius: 8px; border: 1px solid #ffeaa7;">
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-info-circle text-warning me-2"></i>
-                                    <span class="small">
-                                        <strong>잔여석:</strong> 24명 
-                                        <span class="text-muted">(최소 출발인원: 15명)</span>
-                                        <i class="bi bi-question-circle ms-1" data-bs-toggle="tooltip" title="최소 출발 인원 미달시 여행이 취소될 수 있습니다"></i>
-                                    </span>
-                                </div>
+                            ${data.cruiseInfo.departureDate ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-date me-1"></i>출발일:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.departureDate}</span>
                             </div>
-                            
-                            <!-- 가격 정보 -->
-                            <div class="price-info text-end">
-                                <div class="mb-1">
-                                    <span class="text-muted small">성인1인 기준</span>
-                                </div>
-                                <div class="h4 fw-bold text-danger mb-0">
-                                    ${data.cruiseInfo?.cost ? data.cruiseInfo.cost.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '1,390,000'}
-                                    <span class="fs-6">원</span>
-                                </div>
+                            ` : ''}
+                            ${data.cruiseInfo.returnDate ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-check me-1"></i>귀국일:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.returnDate}</span>
                             </div>
+                            ` : ''}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong><i class="bi bi-calendar-week me-1"></i>총 여행 기간:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.duration || 'N/A'}</span>
+                            </div>
+                            <div class="info-item">
+                                <strong><i class="bi bi-currency-dollar me-1"></i>예상 비용:</strong> 
+                                <span class="highlight ms-2">${data.cruiseInfo.cost || 'N/A'}</span>
+                            </div>
+                            ${data.cruiseInfo.bookingTips ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-info-circle me-1"></i>예약 팁:</strong> 
+                                <span class="text-muted ms-2" style="font-size: 0.9em;">${data.cruiseInfo.bookingTips}</span>
+                            </div>
+                            ` : ''}
                         </div>
                     </div>
-                </div>`;
-                
-                <!-- 상세 정보 토글 섹션 -->
-                <div class="detailed-info">
-                    <div class="border-top">
-                        <button class="btn btn-link w-100 py-3 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#detailCollapse" aria-expanded="false">
-                            <i class="bi bi-chevron-down me-2"></i>
-                            <strong>상세 일정 및 정보 보기</strong>
-                        </button>
-                        
-                        <div class="collapse" id="detailCollapse">
-                            <div class="p-4 border-top">`;
-
-        // 여행 일정 표시
-        if (data.itinerary && data.itinerary.length > 0) {
-            html += `
-                <div class="itinerary mb-4">
-                    <h6 class="mb-3">
-                        <i class="bi bi-calendar-event text-primary me-2"></i>상세 여행 일정
-                    </h6>
-                    <div class="itinerary-timeline">
-            `;
-            
-            data.itinerary.forEach((day, index) => {
-                const isLast = index === data.itinerary.length - 1;
-                html += `
-                    <div class="day-item position-relative ${!isLast ? 'mb-3' : ''}">
-                        <div class="day-marker position-absolute" style="left: -12px; top: 8px; width: 24px; height: 24px; background: #0d6efd; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
-                            ${index + 1}
-                        </div>
-                        <div class="day-content ps-3">
-                            <div class="day-header d-flex justify-content-between align-items-start mb-2">
-                                <h6 class="mb-0">${day.day} - ${day.location}</h6>
-                                <small class="text-muted">${day.date}</small>
-                            </div>
-                            <div class="day-activities mb-2 text-muted">${day.activities}</div>
-                            ${day.highlights ? `<div class="day-highlights small">${day.highlights}</div>` : ''}
-                        </div>
-                        ${!isLast ? '<div class="timeline-line position-absolute" style="left: -1px; top: 32px; bottom: -12px; width: 2px; background: #e9ecef;"></div>' : ''}
-                    </div>
-                `;
-            });
-            
-            html += `
+                    <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.7);">
+                        <h6><i class="bi bi-lightbulb-fill text-warning me-1"></i>추천 이유</h6>
+                        <p class="mb-0">${data.cruiseInfo.reason || ''}</p>
                     </div>
                 </div>
             `;
         }
 
+        // 일자별 일정
+        if (data.itinerary && data.itinerary.length > 0) {
+            html += `
+                <h5 class="mb-3"><i class="bi bi-calendar-week"></i> 일자별 여행 일정</h5>
+                <div class="itinerary">
+            `;
+            
+            data.itinerary.forEach((day, index) => {
+                html += `
+                    <div class="itinerary-day">
+                        <h5>${day.day || `${index + 1}일차`}${day.date ? ` (${day.date})` : ''}</h5>
+                        <p><strong>위치:</strong> ${day.location || 'N/A'}</p>
+                        <p><strong>활동:</strong> ${day.activities || 'N/A'}</p>
+                        ${day.highlights ? `<p><strong>하이라이트:</strong> ${day.highlights}</p>` : ''}
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+        }
+
         // 예약 정보
         if (data.bookingInfo) {
             html += `
-                <div class="booking-info mb-4 p-3 rounded-3" style="background: #f8f9fa;">
-                    <h6 class="fw-bold mb-3">
-                        <i class="bi bi-calendar-check me-2"></i>예약 정보 및 팁
-                    </h6>
+                <div class="booking-info mb-4 p-4 rounded-4" style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); border-left: 5px solid #ffc107;">
+                    <h4 class="text-warning mb-3">
+                        <i class="bi bi-calendar-check-fill me-2"></i>예약 안내
+                    </h4>
                     <div class="row g-3">
-                        <div class="col-md-12">
-                            <div class="mb-3">
-                                <div class="fw-bold mb-1">최적 예약 시기</div>
-                                <div class="small text-muted">${data.bookingInfo.bestBookingTime || '출발 2-3개월 전'}</div>
+                        <div class="col-md-6">
+                            ${data.bookingInfo.bestBookingTime ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-clock me-1"></i>최적 예약 시기:</strong> 
+                                <span class="ms-2">${data.bookingInfo.bestBookingTime}</span>
                             </div>
+                            ` : ''}
+                            ${data.bookingInfo.earlyBirdDiscount ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-percent me-1"></i>조기 예약 할인:</strong> 
+                                <span class="ms-2">${data.bookingInfo.earlyBirdDiscount}</span>
+                            </div>
+                            ` : ''}
                         </div>
-                        <div class="col-md-12">
-                            <div class="mb-3">
-                                <div class="fw-bold mb-1">조기 예약 혜택</div>
-                                <div class="small text-muted">${data.bookingInfo.earlyBirdDiscount || '최대 30% 할인'}</div>
+                        <div class="col-md-6">
+                            ${data.bookingInfo.lastMinuteDeals ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-lightning me-1"></i>막판 특가:</strong> 
+                                <span class="ms-2">${data.bookingInfo.lastMinuteDeals}</span>
                             </div>
-                        </div>
-                        <div class="col-12">
-                            <div class="mb-3">
-                                <div class="fw-bold mb-1">CruiseDirect 혜택</div>
-                                <div class="small text-muted">${data.bookingInfo.cruiseDirectBenefits || '최저가 보장 + 무료 선택 혜택'}</div>
+                            ` : ''}
+                            ${data.bookingInfo.cruiseDirectBenefits ? `
+                            <div class="info-item">
+                                <strong><i class="bi bi-star-fill me-1"></i>CruiseDirect 혜택:</strong> 
+                                <span class="ms-2">${data.bookingInfo.cruiseDirectBenefits}</span>
                             </div>
-                        </div>
-                    </div>
-                    
-                    <!-- 예약 링크들 -->
-                    <div class="text-center mt-3">
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <a href="https://affiliate.klook.com/redirect?aid=94869&aff_adid=1110740&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2Fsearch%2Fresult%2F%3Fquery%3D%25ED%2581%25AC%25EB%25A3%25A8%25EC%25A6%2588" 
-                                   target="_blank" class="btn btn-primary btn-sm w-100">
-                                    <i class="bi bi-airplane me-1"></i>클룩에서 예약
-                                </a>
-                            </div>
-                            <div class="col-md-6">
-                                <a id="cruisedirectLink" href="${data.bookingInfo?.directBookingUrl || 'https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F'}" target="_blank" class="btn btn-success btn-sm w-100">
-                                    <i class="bi bi-ship me-1"></i>CRUISEDIRECT 예약
-                                </a>
-                            </div>
+                            ` : ''}
                         </div>
                     </div>
-                </div>
-            `;
-        } else {
-            // 예약 정보가 없어도 기본 예약 링크는 제공
-            html += `
-                <div class="booking-info mb-4 p-3 rounded-3" style="background: #f8f9fa;">
-                    <h6 class="fw-bold mb-3">
-                        <i class="bi bi-calendar-check me-2"></i>크루즈 예약
-                    </h6>
-                    <div class="text-center">
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <a href="https://affiliate.klook.com/redirect?aid=94869&aff_adid=1110740&k_site=https%3A%2F%2Fwww.klook.com%2Fko%2Fsearch%2Fresult%2F%3Fquery%3D%25ED%2581%25AC%25EB%25A3%25A8%25EC%25A6%2588" 
-                                   target="_blank" class="btn btn-primary btn-sm w-100">
-                                    <i class="bi bi-airplane me-1"></i>클룩에서 예약
-                                </a>
-                            </div>
-                            <div class="col-md-6">
-                                <a id="cruisedirectLink" href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" target="_blank" class="btn btn-success btn-sm w-100">
-                                    <i class="bi bi-ship me-1"></i>CRUISEDIRECT 예약
-                                </a>
-                            </div>
-                        </div>
+                    ${data.bookingInfo.directBookingUrl ? `
+                    <div class="mt-3 p-3 rounded" style="background: rgba(255,255,255,0.8);">
+                        <h6><i class="bi bi-link-45deg text-primary me-1"></i>바로 예약하기</h6>
+                        <p class="mb-2">${data.bookingInfo.directBookingUrl}</p>
+                        <a href="https://www.dpbolvw.net/3o98biroiq5767AFCAE657BB9AC9F" target="_blank" class="btn btn-warning btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>CruiseDirect에서 바로 검색
+                        </a>
                     </div>
+                    ` : ''}
                 </div>
             `;
         }
@@ -389,22 +273,14 @@ document.addEventListener('DOMContentLoaded', function() {
         // 추가 정보
         if (data.additionalInfo) {
             html += `
-                <div class="additional-info mb-4 p-3 rounded-3" style="background: #fff3cd;">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-info-circle-fill text-warning me-2"></i>추가 팁 및 유의사항</h6>
-                    <div class="small" style="white-space: pre-line; line-height: 1.6;">${data.additionalInfo}</div>
+                <div class="mt-4 p-4 rounded-4" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <h6><i class="bi bi-info-circle-fill text-info me-2"></i>추가 팁 및 유의사항</h6>
+                    <div class="mt-3" style="white-space: pre-line; line-height: 1.6;">${data.additionalInfo}</div>
                 </div>
             `;
         }
 
-        html += `
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        // 크루즈 링크 정보 표시 (숨김 상태로 시작)
+        // 크루즈 링크 정보 표시
         html += `
             <div id="cruiseLinkInfo" class="cruise-link-info mb-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%); border-left: 5px solid #28a745; display: none;">
                 <h5 class="text-success mb-3">
@@ -426,12 +302,12 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
         `;
 
-        // 전체 추천 텍스트가 있는 경우 (크루즈 정보가 없을 때만)
+        // 전체 추천 텍스트가 있는 경우
         if (data.fullRecommendation && !data.cruiseInfo) {
             html = `
-                <div class="full-recommendation p-4 rounded-4 shadow-sm" style="background: white;">
-                    <h4><i class="bi bi-compass text-primary me-2"></i>맞춤 크루즈 추천</h4>
-                    <div class="mt-3" style="white-space: pre-line; line-height: 1.6;">${data.fullRecommendation}</div>
+                <div class="full-recommendation">
+                    <h4><i class="bi bi-compass"></i> 맞춤 크루즈 추천</h4>
+                    <div style="white-space: pre-line; line-height: 1.6;">${data.fullRecommendation}</div>
                 </div>
             `;
         }
@@ -579,161 +455,128 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // 개선된 화면 캡쳐 및 공유 기능 - 에러 처리 강화
+    // 화면 캡쳐 및 공유 기능
     window.captureAndShare = async function() {
-        console.log('=== 캡쳐 시작 ===');
-        
         try {
-            // 필수 라이브러리 확인
+            console.log('캡쳐 시작');
+            
+            // html2canvas 라이브러리 확인
             if (typeof html2canvas === 'undefined') {
                 console.error('html2canvas 라이브러리가 로드되지 않았습니다.');
-                alert('캡쳐 라이브러리 로딩에 실패했습니다. 페이지를 새로고침해주세요.');
+                // 라이브러리가 없어도 다운로드 실행
+                downloadImageFile(null);
                 return;
             }
 
-            // 결과 요소 확인
-            const resultDiv = document.getElementById('recommendResult');
-            if (!resultDiv) {
-                console.error('결과 요소를 찾을 수 없습니다.');
-                alert('캡쳐할 내용이 없습니다. 먼저 크루즈 추천을 받아주세요.');
-                return;
-            }
-
-            if (resultDiv.style.display === 'none' || resultDiv.offsetWidth === 0) {
+            // resultDiv가 존재하고 표시되고 있는지 확인
+            if (!resultDiv || resultDiv.style.display === 'none') {
                 console.error('추천 결과가 표시되지 않았습니다.');
-                alert('추천 결과가 표시되지 않았습니다. 다시 시도해주세요.');
                 return;
             }
 
-            // 로딩 상태 표시
-            const loadingToast = document.createElement('div');
-            loadingToast.className = 'position-fixed top-0 start-50 translate-middle-x bg-primary text-white p-3 rounded-bottom';
-            loadingToast.style.zIndex = '9999';
-            loadingToast.innerHTML = '<i class="bi bi-camera-fill me-2"></i>고해상도 캡쳐 중...';
-            document.body.appendChild(loadingToast);
+            // 폰트 로딩 완료 대기
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            
+            // 충분한 렌더링 시간 확보
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            // 스크롤을 최상단으로 이동
+            resultDiv.scrollTop = 0;
+            window.scrollTo(0, 0);
+            
+            console.log('캡쳐 대상 요소 정보:', {
+                width: resultDiv.offsetWidth,
+                height: resultDiv.offsetHeight,
+                scrollWidth: resultDiv.scrollWidth,
+                scrollHeight: resultDiv.scrollHeight
+            });
 
-            try {
-                // 폰트 로딩 완료 대기
-                if (document.fonts && document.fonts.ready) {
-                    await document.fonts.ready;
-                }
-                
-                // 렌더링 안정화 대기
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                
-                // 스크롤 초기화
-                resultDiv.scrollTop = 0;
-                window.scrollTo(0, 0);
-                
-                console.log('캡쳐 대상 정보:', {
-                    width: resultDiv.offsetWidth,
-                    height: resultDiv.offsetHeight,
-                    scrollWidth: resultDiv.scrollWidth,
-                    scrollHeight: resultDiv.scrollHeight
-                });
-
-                // 메모리 부족 에러 방지를 위한 스케일 조정
-                const maxSize = resultDiv.scrollWidth * resultDiv.scrollHeight;
-                let scale = 6;
-                if (maxSize > 2000000) scale = 4; // 매우 큰 경우
-                else if (maxSize > 1000000) scale = 5; // 큰 경우
-
-                console.log('=== 고해상도 캡쳐 시작 (스케일:', scale, ') ===');
-                
-                const canvas = await html2canvas(resultDiv, {
-                    backgroundColor: '#ffffff',
-                    scale: scale,
-                    useCORS: true,
-                    allowTaint: false,
-                    logging: false,
-                    width: resultDiv.scrollWidth,
-                    height: resultDiv.scrollHeight,
-                    scrollX: 0,
-                    scrollY: 0,
-                    windowWidth: resultDiv.scrollWidth,
-                    windowHeight: resultDiv.scrollHeight,
-                    foreignObjectRendering: true,
-                    removeContainer: true,
-                    imageTimeout: 15000, // 15초 타임아웃
-                    onclone: function(clonedDoc) {
-                        try {
-                            // 렌더링 품질 최적화 스타일 적용
-                            const style = clonedDoc.createElement('style');
-                            style.innerHTML = `
-                                * { 
-                                    -webkit-font-smoothing: antialiased !important;
-                                    -moz-osx-font-smoothing: grayscale !important;
-                                    text-rendering: optimizeLegibility !important;
-                                }
-                                img {
-                                    image-rendering: -webkit-optimize-contrast !important;
-                                    image-rendering: crisp-edges !important;
-                                }
-                            `;
-                            clonedDoc.head.appendChild(style);
-                        } catch (e) {
-                            console.warn('스타일 적용 실패:', e);
+            console.log('=== 고해상도 캡쳐 시작 ===');
+            const canvas = await html2canvas(resultDiv, {
+                backgroundColor: '#ffffff',
+                scale: 6, // 최대 해상도 (6배) - 초고해상도
+                useCORS: true,
+                allowTaint: false,
+                logging: true, // 디버깅용 로그 활성화
+                width: resultDiv.scrollWidth,
+                height: resultDiv.scrollHeight,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: resultDiv.scrollWidth,
+                windowHeight: resultDiv.scrollHeight,
+                foreignObjectRendering: true,
+                removeContainer: true,
+                imageTimeout: 0,
+                ignoreElements: function(element) {
+                    // 불필요한 요소 제외
+                    return element.classList.contains('no-capture');
+                },
+                onclone: function(clonedDoc) {
+                    // 클론된 문서의 렌더링 품질 극대화
+                    const style = clonedDoc.createElement('style');
+                    style.innerHTML = `
+                        * { 
+                            -webkit-font-smoothing: antialiased !important;
+                            -moz-osx-font-smoothing: grayscale !important;
+                            text-rendering: optimizeLegibility !important;
+                            image-rendering: -webkit-optimize-contrast !important;
+                            image-rendering: crisp-edges !important;
+                            font-optical-sizing: auto !important;
+                            text-shadow: none !important;
                         }
-                    }
-                });
-                
-                console.log('=== 캡쳐 완료 ===', '크기:', canvas.width, 'x', canvas.height);
-
-                if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                    throw new Error('유효하지 않은 캔버스가 생성되었습니다');
-                }
-
-                // JPG 변환 및 다운로드
-                console.log('=== JPG 변환 시작 ===');
-                
-                // 브라우저별 호환성을 위한 다중 시도 방식
-                let jpegBlob;
-                
-                try {
-                    // 방법 1: canvas.toBlob 사용 (더 안전함)
-                    jpegBlob = await new Promise((resolve, reject) => {
-                        canvas.toBlob(resolve, 'image/jpeg', 0.95);
-                        setTimeout(() => reject(new Error('Blob 생성 타임아웃')), 10000);
-                    });
-                } catch (e) {
-                    console.warn('toBlob 실패, DataURL 방식 사용:', e);
+                        body {
+                            transform: scale(1) !important;
+                            zoom: 1 !important;
+                        }
+                    `;
+                    clonedDoc.head.appendChild(style);
                     
-                    // 방법 2: DataURL 사용
-                    const jpegDataUrl = canvas.toDataURL('image/jpeg', 0.95);
-                    const byteCharacters = atob(jpegDataUrl.split(',')[1]);
-                    const byteNumbers = new Array(byteCharacters.length);
-                    for (let i = 0; i < byteCharacters.length; i++) {
-                        byteNumbers[i] = byteCharacters.charCodeAt(i);
-                    }
-                    jpegBlob = new Blob([new Uint8Array(byteNumbers)], { type: 'image/jpeg' });
+                    // 모든 이미지 최적화
+                    const images = clonedDoc.querySelectorAll('img');
+                    images.forEach(img => {
+                        img.style.imageRendering = 'crisp-edges';
+                        img.style.imageRendering = '-webkit-optimize-contrast';
+                    });
                 }
+            });
+            console.log('=== 캡쳐 완료 ===');
+            
+            console.log('캡쳐 완료', '크기:', canvas.width, 'x', canvas.height);
 
-                if (!jpegBlob || jpegBlob.size === 0) {
-                    throw new Error('JPG 파일 생성에 실패했습니다');
-                }
+            if (canvas.width === 0 || canvas.height === 0) {
+                console.error('캡쳐된 캔버스 크기가 0입니다');
+                return;
+            }
+
+            // 강제로 JPG 생성
+            console.log('=== JPG 변환 시작 ===');
+            
+            try {
+                // JPEG 형식으로 변환 (최고 품질)
+                const jpegDataUrl = canvas.toDataURL('image/jpeg', 1.0);
+                console.log('JPEG DataURL 생성 완료, 크기:', Math.round(jpegDataUrl.length / 1024), 'KB');
                 
-                console.log('JPEG Blob 생성 완료:', jpegBlob.size, 'bytes');
+                // Base64를 Blob으로 변환
+                const byteCharacters = atob(jpegDataUrl.split(',')[1]);
+                const byteNumbers = new Array(byteCharacters.length);
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                const byteArray = new Uint8Array(byteNumbers);
+                const jpegBlob = new Blob([byteArray], { type: 'image/jpeg' });
+                
+                console.log('JPEG Blob 생성 완료:', jpegBlob.size, 'bytes, type:', jpegBlob.type);
                 downloadImageFile(jpegBlob, 'jpg');
                 
-            } finally {
-                // 로딩 표시 제거
-                if (loadingToast.parentNode) {
-                    loadingToast.parentNode.removeChild(loadingToast);
-                }
+            } catch (error) {
+                console.error('JPG 변환 실패:', error);
+                alert('이미지 변환에 실패했습니다. 다시 시도해주세요.');
             }
-            
         } catch (error) {
             console.error('캡쳐 오류:', error);
-            
-            // 사용자 친화적인 에러 메시지
-            let errorMsg = '캡쳐 중 오류가 발생했습니다.';
-            if (error.message.includes('memory') || error.message.includes('Memory')) {
-                errorMsg = '메모리 부족으로 캡쳐에 실패했습니다. 브라우저를 새로고침하고 다시 시도해주세요.';
-            } else if (error.message.includes('timeout') || error.message.includes('Timeout')) {
-                errorMsg = '캡쳐 시간이 초과되었습니다. 다시 시도해주세요.';
-            }
-            
-            alert(errorMsg);
+            downloadImageFile(null);
         }
     };
     
@@ -1007,7 +850,6 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // 화면의 HTML 내용을 그대로 추출 (스타일 포함)
             const htmlContent = resultDiv ? resultDiv.innerHTML : '';
-            console.log('HTML 내용 크기:', htmlContent.length, '문자');
             
             // 현재 폼의 검색 조건 수집
             const searchConditions = {
@@ -1063,8 +905,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>`;
             
-            // HTML 형태 그대로 저장하는 완전한 Word용 문서 생성
-            console.log('=== HTML Word 문서 생성 시작 ===');
+            // HTML 형태 그대로 저장하는 완전한 문서 생성
             const completeHtml = `
 <!DOCTYPE html>
 <html>
@@ -1181,9 +1022,6 @@ document.addEventListener('DOMContentLoaded', function() {
 </html>`;
 
             try {
-                console.log('=== Word API 요청 시작 ===');
-                console.log('전송할 HTML 크기:', completeHtml.length, '문자');
-                
                 const response = await fetch('/api/download-word', {
                     method: 'POST',
                     headers: {
@@ -1194,8 +1032,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                 });
                 
-                console.log('=== Word API 응답 받음 ===');
-                console.log('응답 상태:', response.status);
+                console.log('API 응답 상태:', response.status);
                 
                 if (response.ok) {
                     const blob = await response.blob();
