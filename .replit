@@ -38,5 +38,9 @@ externalPort = 5000
 localPort = 8000
 externalPort = 80
 
+[[ports]]
+localPort = 33567
+externalPort = 3000
+
 [deployment]
 deploymentTarget = "cloudrun"

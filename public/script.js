@@ -369,7 +369,8 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             // 백엔드에서 받은 크루즈 링크 또는 프론트엔드에서 생성한 링크 사용
-            const finalCruiseLink = cruiseLink || updateCruiseDirectLink(data);
+            const receivedCruiseLink = typeof cruiseLink !== 'undefined' ? cruiseLink : null;
+            const finalCruiseLink = receivedCruiseLink || updateCruiseDirectLink(data);
             
             // 생성된 링크를 화면에 표시
             if (finalCruiseLink) {
